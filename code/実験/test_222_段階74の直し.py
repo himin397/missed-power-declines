@@ -122,11 +122,15 @@ ok("計算し直す組：元から鳴る風車は全部の窓・遅く鳴った�
 D = pd.DataFrame([{"site": "Hill", "i": i, "日": d, "低下": .03, "x": x, "続く": a, "戻る": b} for i, d, x, a, b in
                   [(2, "2014-01-10", "2014-10", -.02, -.005), (2, "2014-01-10", "2015-01", -.02, -.001)] + [(1, "2014-09-20", x, -.02 if x in ("2014-07", "2014-10") else 0.0, -.02 if x in ("2014-04", "2014-10") else 0.0) for x in J[1, "2014-09-20"]]])
 Q = pd.DataFrame([{"site": "Hill", "i": i, "低下": .03, "x": x, "続く": 0.0} for i in range(4) for x in X])
-L = pd.DataFrame(columns=["site", "i", "日", "低下", "x", "戻る"])              # 2014-09-20 の後には、終わった後の窓が無い
+tail = lambda rows: pd.DataFrame(rows, columns=["site", "i", "日", "低下", "x", "戻る"])
+L = tail([("Hill", i, "2014-01-10", .03, x, 0.0) for i in (2, 3) for x in Z.after("Hill", "2014-01-10")])    # 元から鳴らず、関わる窓でまだ拾えていない組だけ。2014-09-20 の後には、終わった後の窓が無い
 F, G = Z.found(W, D, L, Q, B2, lims, "続く"), Z.found(W, D, L, Q, B2, lims, "戻る")
 ok("拾えた（続く）：早い組・遅い組は拾える、元の警報につながる組は拾えない", {k[1]: v for k, v in F.items()} == {0: True, 2: True, 3: False, 1: False})
 ok("拾えた（戻る）：遅い組は拾えなくなり、離れて鳴った組は拾える", {k[1]: v for k, v in G.items()} == {0: True, 2: False, 3: False, 1: True})
 ok("計算し直した窓が足りなければ止まる", stops(Z.found, W, D[(D["x"] != "2014-10") | (D["i"] == 2)], L, Q, B2, lims, "続く"))
+ok("元から鳴らない風車も、終わった後の窓で初めて鳴れば拾えた（戻る低下）", Z.found(W, D, L.assign(戻る=lambda q: np.where((q["i"] == 3) & (q["x"] == "2015-07"), -.02, 0.0)), Q, B2, lims, "戻る")["Hill", 3, "2014-01-10", .03] and not Z.found(W, D, L, Q, B2, lims, "戻る")["Hill", 3, "2014-01-10", .03])
+ok("終わった後の窓：まだ拾えていない組で足りない・もう拾えた組に余計にある時は止まる", stops(Z.found, W, D, L.iloc[1:], Q, B2, lims, "戻る") and stops(Z.found, W, D, pd.concat([L, tail([("Hill", 0, "2014-01-10", .03, "2015-04", 0.0)])]), Q, B2, lims, "戻る"))
+ok("まだ拾えていない組の見分け：関わる窓で鳴った組・計算し直して鳴った組を除く", Z.early(W, D, B2, lims) == {("Hill", 0, "2014-01-10", .03), ("Hill", 1, "2014-09-20", .03)})
 ok("遅く初めて鳴った組の計算し直しが、丸ごと無い・一部だけ無い・余計にある時も止まる", stops(Z.found, W, D[D["i"] != 2], L, Q, B2, lims, "続く") and stops(Z.found, W, D[(D["x"] != "2015-01") | (D["i"] != 2)], L, Q, B2, lims, "続く") and stops(Z.found, W, pd.concat([D, D[D["i"] == 2].assign(i=0)]), L, Q, B2, lims, "続く"))
 ok("見張れた年数：風車ごとに、拾えた日の長さを足す", Z.years(F, W)["Hill", .03] == [.5, 0.0, .5, 0.0])
 
@@ -169,7 +173,8 @@ one4 = lambda e, kind, far=-.05: list(Z.found(W4, D4, late4(e), keep4(far), B4, 
 ok("拾えた：終わった後の窓で元からの警報が消えれば、数は増えない（戻る低下だけ）", aft == ["2015-04", "2015-07"] and one4(-.05, "戻る") == [True] and one4(0.0, "戻る") == [False] and one4(0.0, "続く") == [True])
 ok("拾えた：続く低下で、学ぶ月の全部が後になる窓の元からの警報が消えれば、数は増えない", one4(-.05, "続く", 0.0) == [False] and one4(-.05, "戻る", 0.0) == [True])
 W5 = W4.assign(i=3)
-ok("拾えた：元から鳴らない風車も、学ぶ月の全部が後になる窓で初めて鳴れば拾えた（続く低下だけ）", [list(Z.found(W5, D4.iloc[:0], L, Q.assign(続く=lambda q: np.where((q["i"] == 3) & (q["x"] == x), -.02, 0.0)), B4, lims, kind).values())[0] for x, kind in (("2015-07", "続く"), ("2015-07", "戻る"), ("2015-01", "続く"))] == [True, False, False])
+L5 = tail([("Hill", 3, "2014-01-10", .03, x, 0.0) for x in Z.after("Hill", "2014-01-10")])
+ok("拾えた：元から鳴らない風車も、学ぶ月の全部が後になる窓で初めて鳴れば拾えた（続く低下だけ）", [list(Z.found(W5, D4.iloc[:0], L5, Q.assign(続く=lambda q: np.where((q["i"] == 3) & (q["x"] == x), -.02, 0.0)), B4, lims, kind).values())[0] for x, kind in (("2015-07", "続く"), ("2015-07", "戻る"), ("2015-01", "続く"))] == [True, False, False])
 ok("拾えた：終わった後の窓が足りなければ止まる", stops(Z.found, W4, D4, late4(0.0).iloc[1:], Q, B4, lims, "戻る"))
 
 # ---- 総当たり：記録そのものに低下を入れて、全部の窓で元の手順（218 の plain）を流した答えと、窓を選んで計算した答えが同じか
@@ -184,7 +189,8 @@ base = {i: {x: (e, f, float(limt["Hill"][i])) for x, e, f in zip(v["x"], v["e"],
 taus = [str(np.datetime64("2014-01") + k) + d for k, d in ((0, "-01"), (2, "-17"), (4, "-30"), (7, "-02"), (9, "-25"), (12, "-11"), (15, "-01"), (20, "-15"))]
 Wt = pd.DataFrame([r for i in range(4) for r in A.when(("Hill", i, [(d, .1) for d in taus], base[i]))])
 Dt = pd.DataFrame([r for j in Z.plan(B, Wt, limt) for r in Z.both_ends(j)])
-Lt = pd.DataFrame([r for i in (1, 3) for d in taus for drop in A.DROPS for r in Z.healed(("Hill", i, d, drop))])
+done = Z.early(Wt, Dt, B, limt)
+Lt = pd.DataFrame([r for i in range(4) for d in taus for drop in A.DROPS if i in (1, 3) or ("Hill", i, d, drop) not in done for r in Z.healed(("Hill", i, d, drop))])
 Qt = pd.DataFrame([r for i in range(4) for x in Z.rest("Hill", "2014-01-01") for r in Z.lasting(("Hill", i, x))])
 mine = {k: Z.found(Wt, Dt, Lt, Qt, B, limt, k) for k in ("続く", "戻る")}
 t0, brute = np.arange(N), {}

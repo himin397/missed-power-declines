@@ -1,13 +1,14 @@
-"""段階 74 の、結果を見た後の直し（Codex round-94・95・96）。先に決めた数（まとめ.json）は変えずに、直した数を並べる。
+"""段階 74 の、結果を見た後の直し（Codex round-94〜97）。先に決めた数（まとめ.json）は変えずに、直した数を並べる。
 - 拾えた＝低下を入れて、同じ風車の、3 か月違いをまとめた後の警報の数が増えた時だけ（警報の数 k と同じ単位。前は、元からの警報につながって鳴った分も入れていた）
-- 主の低下は、始まりから 365 日で元に戻る 3% の急な低下（前は記録の終わりまで続いていた。続く低下の値も並べる）。低下が終わった後も学ぶ 12 か月に低下が残る窓では、元からの警報が消えうるので、元から鳴る風車はその窓も計算し直す
+- 主の低下は、始まりから 365 日で元に戻る 3% の急な低下（前は記録の終わりまで続いていた。続く低下の値も並べる）。低下が終わった後も学ぶ 12 か月に低下が残る窓では、元からの警報が消えうるので、元から鳴る風車はその窓も計算し直す。元から鳴らない風車も、関わる窓でまだ拾えていない組は計算する（鳴れば拾えた）
 - 記録の終わりまで続く低下でも、学ぶ 12 か月の全部が低下の後になる窓では、ずれが元と少し違う（定格の近くの行は下げないため）。全部の風車で、その窓も計算する
 - 隠した試験の拾えた＝同じ組で、その風車の低下だけを外した時より、まとめた警報の数が増えた時だけ（低下の始まりより後に終わる窓の全部で比べる）
 - 感度：拾える割合と比の揺れ・1 基の低下は何回でも 1 件・見逃した低下の後の 12 か月（近似式）
 - 見積もり 2：見張れている風車に、本物の低下を見逃した風車が混じりうる。混じる数の揺れも入れた、2 段の上限（参考値）
 使い方（.venv/bin/python -I 実験/222_段階74の直し.py に続けて）：
   計算   <結果/生 のフォルダ> <段階 74 の出力フォルダ>                                    … 直し_いつ.csv
-  後     <結果/生 のフォルダ> <段階 74 の出力フォルダ>                                    … 直し_後の窓.csv
+  後     <結果/生 のフォルダ> <段階 74 の出力フォルダ>                                    … 直し_後の窓.csv（元から鳴る風車）
+  後の残り <結果/生 のフォルダ> <段階 74 の出力フォルダ>                                  … 直し_後の窓_残り.csv（元から鳴らない風車で、関わる窓ではまだ拾えていない組）
   続き   <結果/生 のフォルダ> <段階 74 の出力フォルダ>                                    … 直し_続いた窓.csv
   隠した <結果/生 のフォルダ> <段階 74 の出力フォルダ> <問題のフォルダ> <答えの JSON>   … 直し_隠した低下.csv
   外した <結果/生 のフォルダ> <段階 74 の出力フォルダ> <問題のフォルダ> <答えの JSON>   … 直し_自分だけ外した.csv
@@ -153,6 +154,18 @@ def grown(site, i, before, after):
     return C.merge([(i, x) for x in after]) > C.merge([(i, x) for x in before])
 
 
+def after_table(top):
+    """直し_後の窓.csv と 直し_後の窓_残り.csv を合わせた表"""
+    rd = lambda f: pd.read_csv(os.path.join(top, f), dtype={"x": str, "日": str})
+    return pd.concat([rd("直し_後の窓.csv"), rd("直し_後の窓_残り.csv")], ignore_index=True)
+
+
+def early(W, D, B, lims):
+    """元から鳴らない風車の、365 日で戻る低下で、関わる窓（と、計算し直した窓）だけで拾えた組の集まり"""
+    again = {k: dict(zip(v["x"], v["戻る"])) for k, v in D.groupby(["site", "i", "日", "低下"])}
+    return {k for k, v in W.groupby(["site", "i", "日", "低下"], sort=False) if any(e < -lims[k[0]][k[1]] for e in {**dict(zip(v["x"], v["e"])), **again.get(k, {})}.values())}
+
+
 def found(W, D, L, Q, B, lims, kind):
     """{(site, i, 日, 低下): 拾えたか}。kind＝続く か 戻る。W＝いつ.csv・D＝直し_いつ.csv・L＝直し_後の窓.csv（戻る低下だけが使う）・Q＝直し_続いた窓.csv（続く低下だけが使う）"""
     bell = {}
@@ -177,7 +190,10 @@ def found(W, D, L, Q, B, lims, kind):
             x = next((x for x, e in zip(v["x"], v["e"]) if e < t), None)            # 初めて鳴った窓
             if list(new) != (near[near.index(x):] if x and late(x, tau) else []):
                 raise SystemExit(f"止める：計算し直した窓が足りない {key}")
-            out[key] = any(e < t for e in {**dict(zip(v["x"], v["e"])), **new, **more}.values())
+            hit = any(e < t for e in {**dict(zip(v["x"], v["e"])), **new}.values())
+            if kind == "戻る" and set(more) != (set() if hit else set(after(s, tau))):          # まだ拾えていない組だけ、終わった後の窓が要る
+                raise SystemExit(f"止める：終わった後の窓が足りないか、余計にある {key}")
+            out[key] = hit or any(e < t for e in more.values())
     return out
 
 
@@ -306,7 +322,8 @@ def slow(J):
 
 def summary(raw, top):
     rd = lambda f: pd.read_csv(os.path.join(top, f), dtype={"x": str, "日": str})
-    B, W, D, L, Q, H, U, S = (rd(f) for f in ("元.csv", "いつ.csv", "直し_いつ.csv", "直し_後の窓.csv", "直し_続いた窓.csv", "直し_隠した低下.csv", "直し_自分だけ外した.csv", "解答.csv"))
+    B, W, D, Q, H, U, S = (rd(f) for f in ("元.csv", "いつ.csv", "直し_いつ.csv", "直し_続いた窓.csv", "直し_隠した低下.csv", "直し_自分だけ外した.csv", "解答.csv"))
+    L = after_table(top)
     J, events = (json.load(open(os.path.join(top, f), encoding="utf-8")) for f in ("まとめ.json", "答え.json"))
     lims = {s: A.limits(s, raw)[0] for s in A.SITES}
     if not (np.isfinite(D["続く"]).all() and np.isfinite(D["戻る"]).all() and np.isfinite(L["戻る"]).all() and np.isfinite(Q["続く"]).all()):
@@ -373,7 +390,7 @@ def main():
         print("並列", [v for f in (both_ends, healed, lasting, follow, without) for v in run(f, [None, None], sys.argv[2])["名前"]] + ours(K.follow, [None], sys.argv[2])["名前"].tolist())
         return
     what, raw, top, *a = sys.argv[1:]
-    name = {"計算": "直し_いつ.csv", "後": "直し_後の窓.csv", "続き": "直し_続いた窓.csv", "隠した": "直し_隠した低下.csv", "外した": "直し_自分だけ外した.csv", "まとめ": "直し.json"}.get(what)
+    name = {"計算": "直し_いつ.csv", "後": "直し_後の窓.csv", "後の残り": "直し_後の窓_残り.csv", "続き": "直し_続いた窓.csv", "隠した": "直し_隠した低下.csv", "外した": "直し_自分だけ外した.csv", "まとめ": "直し.json"}.get(what)
     if not name or len(a) != (2 if what in ("隠した", "外した") else 0):
         sys.exit("止める：使い方が違う")
     out, rd = os.path.join(top, name), lambda f: pd.read_csv(os.path.join(top, f), dtype={"x": str, "日": str})
@@ -384,15 +401,23 @@ def main():
             for site in A.SITES:
                 A.write(tmp, site, *A.arrays(site, raw))
             run(lasting, [(site, i, x) for site, s in reversed(A.SITES.items()) for i in range(len(s["T"])) for x in rest(site, A.day(np.datetime64(s["watch"][0], "M")))], tmp).to_csv(out, index=False)
-    elif what in ("計算", "後"):
+    elif what in ("計算", "後", "後の残り"):
         B, W, lims = rd("元.csv"), rd("いつ.csv"), {s: A.limits(s, raw)[0] for s in A.SITES}
         ring = {(s, i) for s, i, e in B[["site", "i", "e"]].itertuples(index=False) if e < -lims[s][i]}
-        jobs = plan(B, W, lims) if what == "計算" else [q for q in W[["site", "i", "日", "低下"]].drop_duplicates().itertuples(index=False, name=None) if q[:2] in ring and after(q[0], q[2])]
+        combos = list(W[["site", "i", "日", "低下"]].drop_duplicates().itertuples(index=False, name=None))
+        if what == "計算":
+            jobs = plan(B, W, lims)
+        elif what == "後":
+            jobs = [q for q in combos if q[:2] in ring and after(q[0], q[2])]
+        else:
+            done = early(W, rd("直し_いつ.csv"), B, lims)
+            jobs = [q for q in combos if q[:2] not in ring and q not in done and after(q[0], q[2])]
         print("計算し直す組", len(jobs), "・窓", sum(len(j[4]) if what == "計算" else len(after(j[0], j[2])) for j in jobs), flush=True)
         with tempfile.TemporaryDirectory() as tmp:
             for site in A.SITES:
                 A.write(tmp, site, *A.arrays(site, raw))
-            run(both_ends if what == "計算" else healed, jobs, tmp).to_csv(out, index=False)
+            d = run(both_ends if what == "計算" else healed, jobs, tmp)
+            (d if len(d) else pd.DataFrame(columns=["site", "i", "日", "低下", "x", "戻る"])).to_csv(out, index=False)
     elif what == "まとめ":
         text = json.dumps(summary(raw, top), ensure_ascii=False, indent=1)     # 文字にできてから書く（書きかけのファイルを残さない）
         open(out, "w", encoding="utf-8").write(text)

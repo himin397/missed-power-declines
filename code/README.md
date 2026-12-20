@@ -35,18 +35,24 @@ Two inputs from the Hill of Towie data set are looked up at fixed places inside 
 - `code/参考/段階14_HillOfTowie/Hill_of_Towie_AeroUp_install_dates.csv`, the dates of the blade retrofit, needed by every step that reads the Hill of Towie arrays;
 - `code/データ/HillOfTowie/<year>/`, the unpacked yearly files, needed by `57` only.
 
-**0. From the published files to arrays and window tables.** These scripts belong to earlier steps of the project. The list shows what each one reads and writes; each script states its arguments in its first lines. **This part is documented, not tested as a chain, and not tested on another machine.**
-
-| Script | Reads | Writes |
-|---|---|---|
-| `57` | Hill of Towie, yearly files unpacked to `データ/HillOfTowie/<year>` | `<raw>/段階14/配列2/<year>.npz` |
-| `68` | Penmanshiel and Kelmarsh zip files (one folder per farm) | `<raw>/段階17/配列_Pen2`, `<raw>/段階17/配列_Kel3` |
-| `108 配列`, then `108 印 … 主 1 3` | Princess Amalia CSV files | `<raw>/段階27/配列` |
-| `75` | the arrays of the three onshore farms | `<raw>/段階17/Hill.csv`, `Pen_2.csv`, `Kel.csv` |
-| `83` | the same | `<raw>/段階18/Hill.csv`, `Pen.csv`, `Kel.csv` |
-| `109 急な低下`, `109 ゆっくり` | the Princess Amalia arrays | `<raw>/段階27/急.csv`, `ゆっくり.csv` |
-| `101 計算` | the onshore arrays and weather data | `<raw>/段階25/Hill.csv`, `Pen.csv`, `Kel.csv` (read by `114`, not used for this paper) |
-| `114` | the tables above | `<raw>/段階27/定格より下だけ_直し.json` (section 4.1) |
+**0. From the published files to arrays and window tables.** These scripts belong to earlier steps of the project. The commands are taken from the usage line at the top of each script. **This part is documented, not tested as a chain, and not tested on another machine.** Run them from `code/`; `<pen>`, `<kel>` and `<ama>` are folders with the downloaded files of Penmanshiel, Kelmarsh and Princess Amalia, and `<weather>` is a new folder.
+```
+python -I 実験/57_HillOfTowieの整理.py <raw>/段階14/配列2 2016 2017 2018 2019 2020 2021
+python -I 実験/68_Penmanshielの整理.py <pen> <raw>/段階17/配列_Pen2 2018 2019 2020 2021 2022 2023
+python -I 実験/68_Penmanshielの整理.py <kel> <raw>/段階17/配列_Kel3 2018 2019 2020 2021 2022 2023 2024
+python -I 実験/108_PrincessAmaliaの整理.py 配列 <ama> <raw>/段階27/配列
+python -I 実験/108_PrincessAmaliaの整理.py 印 <raw>/段階27/配列 <raw>/段階27/印_主.json 主 1 3
+python -I 実験/75_続けて外れた時の計算.py HillOfTowie <raw>/段階14/配列2 <raw>/段階17/Hill.csv
+python -I 実験/75_続けて外れた時の計算.py Penmanshiel <raw>/段階17/配列_Pen2 <raw>/段階17/Pen_2.csv
+python -I 実験/75_続けて外れた時の計算.py Kelmarsh <raw>/段階17/配列_Kel3 <raw>/段階17/Kel.csv
+python -I 実験/83_離れた年どうしの計算.py HillOfTowie <raw>/段階14/配列2 <raw>/段階18/Hill.csv        (likewise Penmanshiel → Pen.csv, Kelmarsh → Kel.csv)
+python -I 実験/109_洋上60基の計算.py 急な低下 <raw>/段階27/配列 <raw>/段階27/急.csv
+python -I 実験/109_洋上60基の計算.py ゆっくり <raw>/段階27/配列 <raw>/段階27/ゆっくり.csv
+python -I 実験/86_気象の再解析の取得.py <weather>
+python -I 実験/101_段差を除いた傾き.py 計算 <weather> HillOfTowie <raw>/段階14/配列2 <raw>/段階25/Hill.csv        (likewise Pen.csv, Kel.csv)
+python -I 実験/114_定格より下だけの低下.py <raw> <raw>/段階27/定格より下だけ_直し.json
+```
+`86` downloads hourly ERA5 and MERRA-2 reanalysis for the coordinates of the three onshore farms (Open-Meteo and NASA POWER; it sends only coordinates and dates). `101` needs it, and `114` reads the output of `101`; section 4.1 uses `114`.
 
 **1. The analysis as it was planned**
 ```
@@ -57,6 +63,7 @@ The blinded test comes in two forms. **To repeat the test of the paper**, rebuil
 ```
 python -I make/replay.py <raw> <problem> <out>/答え.json
 ```
+It stops unless the new answers file has the same SHA-256 as the one of the original run.
 **For a new test**, draw new declines. They come from the random source of the operating system, so the values of section 4.3, the factor *r* and the limits will differ from the paper:
 ```
 python -I 実験/219_答えを隠した低下.py 作る <raw> <problem> <out>/答え.json
@@ -85,4 +92,4 @@ python -I make/export.py <raw> <raw>/段階74/答え.json <raw>/段階74/解答.
 python -I make/figures.py
 python -I make/build.py
 ```
-`make/replay.py` reads `results/blinded_injections.csv`, and `make/export.py` writes that folder anew, so run the former first. The onset days of section 4.2 come from a fixed seed and are the same in every run. The scripts refuse to overwrite existing outputs.
+`make/replay.py` reads `results/blinded_injections.csv`, and `make/export.py` writes that folder anew, so run the former first. The onset days of section 4.2 come from a fixed seed and are the same in every run. The scripts in `code/` refuse to overwrite existing outputs. `make/export.py` replaces only the files it writes in `results/`, after all of its checks have passed.

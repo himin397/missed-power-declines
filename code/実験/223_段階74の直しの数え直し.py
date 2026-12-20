@@ -136,7 +136,7 @@ def main():
     os.environ["OMP_NUM_THREADS"] = "1"
     rd = lambda f: N.rows(os.path.join(top, f))
     R, J, events = (json.load(open(os.path.join(top, f), encoding="utf-8")) for f in ("直し.json", "まとめ.json", "答え.json"))
-    base, when, redo, tail, long, hide, off, ans = (rd(f) for f in ("元.csv", "いつ.csv", "直し_いつ.csv", "直し_後の窓.csv", "直し_続いた窓.csv", "直し_隠した低下.csv", "直し_自分だけ外した.csv", "解答.csv"))
+    base, when, redo, tail, rest_, long, hide, off, ans = (rd(f) for f in ("元.csv", "いつ.csv", "直し_いつ.csv", "直し_後の窓.csv", "直し_後の窓_残り.csv", "直し_続いた窓.csv", "直し_隠した低下.csv", "直し_自分だけ外した.csv", "解答.csv"))
     bad, n = [], 0
 
     def same(name, x, y, tol=1e-9):
@@ -156,6 +156,7 @@ def main():
         years[q] = float(r["年"])
     for r in redo:
         again.setdefault((r["site"], int(r["i"]), r["日"], float(r["低下"])), {})[r["x"]] = (float(r["続く"]), float(r["戻る"]))
+    tail += rest_                                                           # 元から鳴らない風車で、関わる窓ではまだ拾えていない組の分
     for r in tail:
         gone.setdefault((r["site"], int(r["i"]), r["日"], float(r["低下"])), {})[r["x"]] = float(r["戻る"])
     out, checked, used = {}, 0, 0
@@ -168,10 +169,7 @@ def main():
         over = lambda x: N.first(N.month(x, 6)) > dt.date.fromisoformat(day) + dt.timedelta(days=365)
         mine, more = again.get(q, {}), gone.get(q, {})
         d0 = dt.date.fromisoformat(day)
-        want = [x for x in (N.month(PLACE[s][3], 3 * k) for k in range(PLACE[s][4])) if 0 <= (N.first(N.month(x, -12)) - d0).days < 365] if ring0[s, i] else []
-        used += len(want)
-        if list(more) != want:
-            bad.append((q, "低下が終わった後の窓が違う", len(more)))
+        aft, need = [x for x in (N.month(PLACE[s][3], 3 * k) for k in range(PLACE[s][4])) if 0 <= (N.first(N.month(x, -12)) - d0).days < 365], []
         for k, name in enumerate(("続く", "戻る")):
             if ring0[s, i]:
                 if list(mine) != near:
@@ -194,6 +192,13 @@ def main():
                     out[q, name] = bool(hit) or name == "続く" and any(last[s, i, drop, x] < t for x in later(s, day) if x not in near)
                     if mine:
                         bad.append((q, "要らない組が計算し直されている", ""))
+                if name == "戻る" and not out[q, name]:                         # 関わる窓でまだ拾えていなければ、終わった後の窓を見る
+                    need = aft
+                    out[q, name] = any(e < t for e in more.values())
+        want = aft if ring0[s, i] else need
+        used += len(want)
+        if list(more) != want:
+            bad.append((q, "低下が終わった後の窓が違う", len(more)))
         for x, (a, b) in mine.items():
             checked += 1
             if x in v:

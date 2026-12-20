@@ -2,7 +2,8 @@
 222 と 223 は「この窓だけ計算し直せば足りる」という同じ考え方を使うので、窓の選び方が間違っていても両方が同じ答えになる（round-95・96 の後に見つかった 2 つの誤りは、どちらもこの形だった）。
 - くじの日：元から鳴る風車は全部の風車で EACH 日ずつ・元から鳴らない風車は発電所ごとに REST 個（でたらめ）。3% を 4 分の 3・2% と 5% を 8 分の 1 ずつ。続く低下と、365 日で戻る低下の両方
 - 隠した低下：でたらめに BLIND 個。ほかの風車の低下だけを入れた記録で、全部の窓
-- 元から鳴らない風車の 365 日で戻る低下は、222 が終わった後の窓を計算していない（鳴れば、拾えた数が増えるだけ）。「総当たりだけが拾えた」は数えて出し、「222 だけが拾えた」があれば誤り
+- 照らすのは、拾えたかの答えだけでなく、窓ごとのずれ（222 が計算した窓）・鳴った窓の集まり・まとめた警報の数の 4 段（Codex round-97 の推奨 1）
+- 隠した低下は、一緒に下がる時と、1 基だけの時の両方（推奨 2）。1 つでも違えば失敗で終わる（推奨 3）
 配列の読み込みと回帰の形は 221 の部品を使う。222 の部品は、答えを作る時だけに使う。
 使い方：.venv/bin/python -I 実験/226_段階74の総当たり.py <結果/生 のフォルダ> <段階 74 の出力フォルダ> <出力の CSV（まだ無いもの）>
 """
@@ -79,7 +80,8 @@ def main():
     os.environ["OMP_NUM_THREADS"] = "1"
     Z = load("m222", "222_段階74の直し.py")
     rd = lambda f: pd.read_csv(os.path.join(top, f), dtype={"x": str, "日": str})
-    B, W, D, L, Q, H, U, S = (rd(f) for f in ("元.csv", "いつ.csv", "直し_いつ.csv", "直し_後の窓.csv", "直し_続いた窓.csv", "直し_隠した低下.csv", "直し_自分だけ外した.csv", "解答.csv"))
+    B, W, D, Q, H, U, S = (rd(f) for f in ("元.csv", "いつ.csv", "直し_いつ.csv", "直し_続いた窓.csv", "直し_隠した低下.csv", "直し_自分だけ外した.csv", "解答.csv"))
+    L = Z.after_table(top)
     events = json.load(open(os.path.join(top, "答え.json"), encoding="utf-8"))
     lims = {s: Z.A.limits(s, raw)[0] for s in Z.A.SITES}
     F = {k: Z.found(W, D, L, Q, B, lims, k) for k in ("続く", "戻る")}
@@ -98,21 +100,48 @@ def main():
     jobs = [(raw, s, i, d, random.choice([.03] * 6 + [.02, .05]), k, None) for s, i, d in sorted(pick) for k in ("続く", "戻る")]
     few = sorted(random.sample(range(len(events)), BLIND), key=lambda n: events[n]["site"])
     hide = [(raw, events[n]["site"], events[n]["i"], events[n]["日"], .03, "無し", [(v["i"], v["日"]) for j, v in enumerate(events) if j != n and (v["組"], v["site"]) == (events[n]["組"], events[n]["site"])]) for n in few]
-    R = many(jobs + hide)
-    rows, bad, more = [], [], 0
+    alone = [(raw, events[n]["site"], events[n]["i"], events[n]["日"], .03, "続く", None) for n in few]
+    R = many(jobs + hide + alone)
+    rows, bad, more, windows = [], [], 0, 0
+    base = {(s, i, x): e for s, i, x, e in B[["site", "i", "x", "e"]].itertuples(index=False)}
+    table = lambda T_, c, key: {g: dict(zip(v["x"], v[c])) for g, v in T_.groupby(key)}
+    Wm, Dm, Qm, Lm = table(W, "e", ["site", "i", "日", "低下"]), {k: table(D, k, ["site", "i", "日", "低下"]) for k in ("続く", "戻る")}, table(Q, "続く", ["site", "i", "低下"]), table(L, "戻る", ["site", "i", "日", "低下"])
+
+    def theirs(k, s, i, d, drop):
+        """222 が使う、窓ごとのずれ。計算した窓（W・D・Q・L）と、低下の影響を受けない窓（低下の始まりより前に終わる・戻る低下で学ぶ月も戻った後）だけ"""
+        out, t0 = {}, np.datetime64(d, "D")
+        for x in Z.A.windows(s):
+            m = np.datetime64(x, "M")
+            if Z.A.day(m + 6) <= t0 or k == "戻る" and Z.A.day(m - 12) >= t0 + 365:
+                out[x] = base[s, i, x]
+        out.update({x: e for x, e in Wm.get((s, i, d, drop), {}).items() if k == "続く" or not Z.late(x, d)})
+        out.update(Dm[k].get((s, i, d, drop), {}))
+        out.update({x: Qm[s, i, drop][x] for x in Z.rest(s, d)} if k == "続く" else Lm.get((s, i, d, drop), {}))
+        return out
     for (_, s, i, d, drop, k, _), e in zip(jobs, R):
         t = -lims[s][i]
+        # 1. 窓ごとのずれ
+        for x, v in theirs(k, s, i, d, drop).items():
+            windows += 1
+            if abs(v - e[x]) > 1e-9:
+                bad.append({"種類": k, "発電所": s, "風車": i, "日": d, "低下": drop, "窓": x, "総当たり": e[x], "222": v})
+        # 2〜4. 鳴った窓の集まり・まとめた数・答え
         brute, mine = count(s, {x for x, v in e.items() if v < t}) > count(s, ring0[s, i]), bool(F[k][s, i, d, drop])
         rows.append({"種類": k, "発電所": s, "風車": i, "日": d, "低下": drop, "元から鳴る": int(bool(ring0[s, i])), "総当たり": int(brute), "222": int(mine)})
-        if brute and not mine and k == "戻る" and not ring0[s, i]:
-            more += 1
-        elif brute != mine:
+        if brute != mine:
             bad.append(rows[-1])
     solved = {}
     for k, s, i, x, e in S[["組", "site", "i", "x", "e"]].itertuples(index=False):
         solved.setdefault((k, s, i), {})[x] = e
     P = Z.hidden(H, S, U, Q, B, lims, events)
-    for n, e in zip(few, R[len(jobs):]):
+    for n, e in zip(few, R[len(jobs) + len(hide):]):                         # 1 基だけの時
+        v = events[n]
+        s, i = v["site"], v["i"]
+        brute = count(s, {x for x, w in e.items() if w < -lims[s][i]}) > count(s, ring0[s, i])
+        rows.append({"種類": "隠した・1 基だけ", "発電所": s, "風車": i, "日": v["日"], "低下": .03, "元から鳴る": int(bool(ring0[s, i])), "総当たり": int(brute), "222": int(P[n][1])})
+        if brute != P[n][1]:
+            bad.append(rows[-1])
+    for n, e in zip(few, R[len(jobs):len(jobs) + len(hide)]):
         v = events[n]
         s, i = v["site"], v["i"]
         t = -lims[s][i]
@@ -126,11 +155,11 @@ def main():
         w.writerows(rows)
     for b in bad[:20]:
         print("違う", b)
-    for k in ("続く", "戻る", "隠した"):
+    for k in ("続く", "戻る", "隠した", "隠した・1 基だけ"):
         for g in (1, 0):
             q = [r for r in rows if r["種類"] == k and r["元から鳴る"] == g]
             print(k, "元から鳴る風車" if g else "ほかの風車", "拾えた", sum(r["総当たり"] for r in q), "/", len(q), "・222 と同じ", sum(r["総当たり"] == r["222"] for r in q))
-    print(f"総当たり：{len(rows) - len(bad) - more}/{len(rows)} が同じ・違い {len(bad)}・総当たりだけが拾えた（数えない側に倒した分）{more}・当てはめ {sum(len(e) for e in R)} 回")
+    print(f"総当たり：{len(rows) - sum('窓' not in b for b in bad)}/{len(rows)} が同じ・違い {len(bad)}（うち窓のずれ {sum('窓' in b for b in bad)}）・照らした窓 {windows}・当てはめ {sum(len(e) for e in R)} 回")
     raise SystemExit(bool(bad))
 
 

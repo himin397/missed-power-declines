@@ -686,6 +686,7 @@
  "found_share_does_not_fall_with_size": true,
  "slow": {
   "newest_pair": {
+   "turbines_minus_watched": 14,
    "turbines": 101,
    "turbines_onshore": 41,
    "turbines_with_alarm": 4,
@@ -724,6 +725,7 @@
    }
   },
   "oldest_pair": {
+   "turbines_minus_watched": 10,
    "turbines": 101,
    "turbines_onshore": 41,
    "turbines_with_alarm": 7,
@@ -765,6 +767,7 @@
    }
   },
   "two_years_newest_pair": {
+   "turbines_minus_watched": 26,
    "turbines": 101,
    "turbines_onshore": 41,
    "turbines_with_alarm": 5,
@@ -805,8 +808,8 @@
   }
  },
  "brute_force": {
-  "cases": 248,
-  "same": 248,
+  "cases": 272,
+  "same": 272,
   "found_only_by_brute_force": 0,
   "found_only_by_the_rule": 0
  },

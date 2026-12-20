@@ -68,7 +68,8 @@ def main():
     s = importlib.util.spec_from_file_location("m222", os.path.join(HERE, "code", "実験", "222_段階74の直し.py"))
     Z = importlib.util.module_from_spec(s)
     s.loader.exec_module(Z)
-    B, W, D, L, Q, H, U = (rd(f) for f in ("元.csv", "いつ.csv", "直し_いつ.csv", "直し_後の窓.csv", "直し_続いた窓.csv", "直し_隠した低下.csv", "直し_自分だけ外した.csv"))
+    B, W, D, Q, H, U = (rd(f) for f in ("元.csv", "いつ.csv", "直し_いつ.csv", "直し_続いた窓.csv", "直し_隠した低下.csv", "直し_自分だけ外した.csv"))
+    L = Z.after_table(top)
     lims = {f: Z.A.limits(f, raw)[0] for f in Z.A.SITES}
     name = lambda r: T[r["site"]][int(r["i"])]
 
@@ -127,7 +128,7 @@ def main():
     for n, to in PAIRS.items():
         v = slow(g[n])
         on = lambda d: sum(d[s] for s in NAMES if s != "Ama")
-        S["slow"][to] = {"turbines": sum(v["turbines"].values()), "turbines_onshore": on(v["turbines"]), "turbines_with_alarm": sum(v["turbines_with_alarm"].values()), "turbines_with_alarm_onshore": on(v["turbines_with_alarm"]), "names": v["names"],
+        S["slow"][to] = {"turbines_minus_watched": sum(v["turbines"].values()) - v["rates"]["1%"]["watched_total"], "turbines": sum(v["turbines"].values()), "turbines_onshore": on(v["turbines"]), "turbines_with_alarm": sum(v["turbines_with_alarm"].values()), "turbines_with_alarm_onshore": on(v["turbines_with_alarm"]), "names": v["names"],
                          "rates": {r: {"watched": w["watched_total"], "watched_onshore": on(w["watched"]), "two_step_limit": {PLACES[p[:-len("［直した・前］")]]: q[0] for p, q in F["ゆっくりした低下（参考値）"][n]["年 " + r].items()}} for r, w in v["rates"].items()}}
     R = rows(os.path.join(top, "直し_総当たり.csv"))
     S["brute_force"] = {"cases": len(R), "same": sum(r["総当たり"] == r["222"] for r in R), "found_only_by_brute_force": sum((r["総当たり"], r["222"]) == ("1", "0") for r in R), "found_only_by_the_rule": sum((r["総当たり"], r["222"]) == ("0", "1") for r in R)}
@@ -139,13 +140,30 @@ def main():
 
     check(S, watched, F)
     json.dump(S, open(os.path.join(OUT, "summary.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    os.makedirs(RESULTS, exist_ok=True)
-    for f in os.listdir(RESULTS):
-        os.remove(os.path.join(RESULTS, f))
-    for f in os.listdir(OUT):
-        shutil.move(os.path.join(OUT, f), os.path.join(RESULTS, f))
-    os.rmdir(OUT)
+    replace(OUT, RESULTS)
     print("summary.json: the rows add up to the summary")
+
+
+def replace(new, old):
+    """Put the files just written into results/, one by one. The files they replace are kept aside and put back if anything fails. Other files in results/ are left alone"""
+    os.makedirs(old, exist_ok=True)
+    aside, done = tempfile.mkdtemp(), []
+    try:
+        for f in sorted(os.listdir(new)):
+            if os.path.exists(os.path.join(old, f)):
+                shutil.copy2(os.path.join(old, f), os.path.join(aside, f))
+            os.replace(os.path.join(new, f), os.path.join(old, f))
+            done.append(f)
+    except BaseException:
+        for f in done:
+            if os.path.exists(os.path.join(aside, f)):
+                shutil.copy2(os.path.join(aside, f), os.path.join(old, f))
+            else:
+                os.remove(os.path.join(old, f))
+        raise
+    finally:
+        shutil.rmtree(aside)
+        shutil.rmtree(new, ignore_errors=True)
 
 
 def merged(starts):
@@ -201,8 +219,18 @@ def check(S, watched, F):
                 agree(f"limit, same rate {size} {g} {col}", at_most(n, y, w["limit_same_rate"])[0], .05)
                 agree(f"limit, varying rate {size} {g} {col}", at_most(n, y, w["limit_varying_rate"])[1], .05)
                 agree(f"larger limit {size} {g} {col}", max(w["limit_same_rate"], w["limit_varying_rate"]), w["limit"])
+    # main limit, brute-force check
+    for g in ("all", "onshore"):
+        agree(f"main {g}", S["main"][g], S["sizes"]["3%"]["limits"][g]["limit"])
+    if S["brute_force"]["same"] != S["brute_force"]["cases"]:
+        raise SystemExit(f"stop: the brute-force check disagrees in {S['brute_force']['cases'] - S['brute_force']['same']} cases")
     # blinded test
     b = S["blinded"]
+    n, got, alone = len(hidden), sum(r["found"] == "1" for r in hidden), sum(r["found_if_alone"] == "1" for r in hidden)
+    for name, v in (("declines", n), ("found", got), ("found_if_alone", alone), ("ratio", got / alone), ("found_share", got / n), ("expected_share", b["expected"] / n), ("difference", (got - b["expected"]) / n)):
+        agree(f"blinded {name}", v, b[name])
+    if b["passed"] != (abs(b["difference"]) <= .10):
+        raise SystemExit("stop: blinded pass does not follow from the difference")
     for name, want in (("found_both_ways", "11"), ("lost_together", "01"), ("gained_together", "10")):
         agree(name, sum(r["found"] + r["found_if_alone"] == want for r in hidden), b[name])
     for s in NAMES:
@@ -227,8 +255,13 @@ def check(S, watched, F):
             for rate, w in v["rates"].items():
                 n = sum((1 + float(r["deviation"])) * (1 - float(rate[:-1]) / 100 * gap * float(r["share_of_energy_below_rated"])) - 1 < float(r["threshold"]) for r in use)
                 agree(f"watched {name}{g} {rate}", n, w["watched" + g])
-                if n and (q := w["two_step_limit"]["onshore" if g else "all"]) is not None:
-                    agree(f"two-step limit {name}{g} {rate}", float(binom.cdf(m, T_, q * (1 - beta.ppf(.975, T_ - n + 1, n) / (1 - q)))), .025)
+                q, end = w["two_step_limit"]["onshore" if g else "all"], (1.0 if n == 0 else float(beta.ppf(.975, T_ - n + 1, n)))
+                left = lambda v: float(binom.cdf(m, T_, v * max(0.0, 1 - end / (1 - v))))
+                if q is None:                                                   # no limit: even half cannot be rejected
+                    if left(.5) <= .025:
+                        raise SystemExit(f"stop: two-step limit {name}{g} {rate} should have a value")
+                else:
+                    agree(f"two-step limit {name}{g} {rate}", left(q), .025)
 
 
 if __name__ == "__main__":

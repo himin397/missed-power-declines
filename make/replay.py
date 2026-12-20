@@ -11,7 +11,7 @@ sys.dont_write_bytecode = True                                           # compi
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FARMS = {"Hill of Towie": "Hill", "Penmanshiel": "Pen", "Kelmarsh": "Kel", "Princess Amalia": "Ama"}
-ORIGINAL = "1a060eb8"
+ORIGINAL = "1a060eb87d3fa7a9ec3a1649d5f21f67332eeb4170cddeea8d8543662bd0bea6"         # SHA-256 of the answers file of the original run
 
 
 def events(path, sites):
@@ -27,7 +27,10 @@ def main():
     listed = events(os.path.join(HERE, "results", "blinded_injections.csv"), M.A.SITES)
     M.draw = lambda seed: listed
     M.make(raw, folder, key)
-    print("declines", len(listed), "- same answers file as in the original run:", M.digest(key).startswith(ORIGINAL))
+    new = M.digest(key)
+    print("declines", len(listed), "\noriginal answers file", ORIGINAL, "\nnew answers file     ", new)
+    if new != ORIGINAL:
+        raise SystemExit("stop: the answers file differs from the original run")
 
 
 if __name__ == "__main__":
