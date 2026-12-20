@@ -9,6 +9,8 @@ No raw data are stored here. The tables in `results/` are derived from the four 
 | Kelmarsh wind farm data (Plumley, C.; Takeuchi, R.) | Cubico Sustainable Investments Ltd | v4 (2025-08-12) | https://doi.org/10.5281/zenodo.16807551 |
 | Ten years (2008-2017) of SCADA data from the Princess Amalia offshore wind farm | Eneco (owner); stored by TNO | 2026 | https://doi.org/10.82135/tno-1036183, described in Bos, R.; Kemp, R. (2026), https://doi.org/10.5194/wes-2026-193 |
 
+Weather reanalysis (ERA5 through Open-Meteo, MERRA-2 through NASA POWER) is read only by an earlier step listed in `code/README.md` and does not enter the numbers of the paper; it is not stored here.
+
 The publishers of the first three state that their data are provided as is. The original data come without warranties, and so do the tables here.
 
 **Changes made to the data:** rows outside normal operation were dropped (stops, curtailment, icing days at the onshore farms, rows with an alarm at the offshore farm, frozen records, missing values, the empty repetitions of timestamps in the Kelmarsh files of 2023 and 2024); six- and twelve-month sums of actual and expected energy were formed; artificial declines were injected. Nothing in `results/` is a measurement published by the data owners, and none of them has endorsed this analysis.

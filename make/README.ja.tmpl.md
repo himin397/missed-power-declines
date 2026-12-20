@@ -8,7 +8,7 @@
 風車の運転データ（SCADA・10 分値）から出力の低下を見つける方法は多く提案されていますが、公開データから「いつ、どの風車が、どれだけ傷んだか」が分かることはまれで、見つからなかった時に何が言えるかが分かりません。そこで、重力波や系外惑星の観測と同じやり方を使いました。実際の記録に低下を計算で入れて、見張りの手順が拾える割合（検出率）を測り、実際に鳴った警報の数から、そのような低下が起きる率の上限を出しました。
 
 - **見えるもの。** 手順は、1 基の出力を、ほかの風車から見込んだ出力と比べます。公開データ 4 か所（101 基）で、1 基だけの急な 3% の低下を窓の初めに入れると、6 か月の窓の {{100*window_alarm_min|.0f}}〜{{100*window_alarm_max|.0f}}% で警報が出ました（ここから後の「3%」は、定格の 97% より低い行を一律に 3% 下げたものです）。低下が始まる日をくじで決め、365 日で元に戻し、警報の数が増えた時だけ拾えたと数えると、拾えたのは見張った時間の {{100*found_min|.0f}}〜{{100*found_max|.0f}}% でした。
-- **モデルの上で除けるもの。** 見張った {{watched/total|.0f}} 基・年で、警報は {{watched/alarms_total|d}} 件でした。その中に本物の低下があったかは分かりません。全部を本物と数えると、**入れたのと同じ種類の低下**（急に始まり、ほかの風車に比べて 3%、1 基だけ、見張った期間に始まり、365 日で元に戻る）が起きる率の片側 95% の上限は、**陸上の 3 か所で 1 基 1 年あたり {{main/onshore|.2f}} 回、4 か所で {{main/all|.3f}} 回**です。これは 2 つの形の大きい方です。1 つは、低下が起きれば拾えた時間で重みを付けた平均の率の上限（{{sizes/3%/limits/onshore/limit_same_rate|.2f}} 回と {{sizes/3%/limits/all/limit_same_rate|.3f}} 回。4 か所では、その時間の {{100*offshore_weight|.0f}}% が洋上の 1 か所から来ています）、もう 1 つは、風車ごとに違う率の平均の上限です。検出率と、同時に下がる時の補正は、測った値のとおりだとしています。低下は、一定の率で独立に起き（ポアソン過程）、拾えるかどうかはほかの低下が拾えたかによらず、拾えた低下は、それぞれ別の警報になると仮定しています。
+- **モデルの上で除けるもの。** 見張った {{watched/total|.0f}} 基・年で、警報は {{watched/alarms_total|d}} 件でした。その中に本物の低下があったかは分かりません。全部を本物と数えると、**入れたのと同じ種類の低下**（急に始まり、ほかの風車に比べて 3%、1 基だけ、見張った期間に始まり、365 日で元に戻る）が起きる率の片側 95% の上限は、**陸上の 3 か所で 1 基 1 年あたり {{main/onshore|.2f}} 回、4 か所で {{main/all|.3f}} 回**です。これは 2 つの形の大きい方です。1 つは、低下が起きれば拾えた時間で重みを付けた平均の率の上限（{{sizes/3%/limits/onshore/limit_same_rate|.2f}} 回と {{sizes/3%/limits/all/limit_same_rate|.3f}} 回。4 か所では、その時間の {{100*offshore_weight|.0f}}% が洋上の 1 か所から来ています）、もう 1 つは、風車ごとの率を共通の指数分布から 1 基ずつ独立に引く時の、その分布の平均の上限です。検出率と、同時に下がる時の補正は、測った値のとおりだとしています。低下は、一定の率で独立に起き（ポアソン過程）、風車と始まりの日が決まれば、拾えるかどうかはほかの低下が拾えたかによらず、拾えた低下は、それぞれ別の警報になると仮定しています。
 - **見えないもの。** 全部の風車が一緒に下がる低下は、この手順ではほとんど見えず、上限にも入りません。ゆっくりした低下は、参考値しか出せませんでした（4.5 節）。
 
 ## 1. はじめに
@@ -44,7 +44,7 @@ Kelmarsh の 2023 年と 2024 年のファイルには、年の初めからの�
 
 警報は、同じ風車で 3 か月ずつ続く窓のものを 1 つにまとめて数えます。**まとめた後の警報の数が増えた時だけ**、「拾えた」とします。上限を、まとめた警報の数から計算するためです。
 
-*例。* Kelmarsh で、365 日の低下が 2022 年 1 月 15 日に始まり、2023 年 1 月 15 日には元に戻っているとします。2021 年 10 月と 2022 年 1 月に始まる窓は、低下の初日を含みます。2022 年 4・7・10 月と 2023 年 1 月に始まる窓では、初日が学ぶ月の中にあるので、一部が下がったデータで学びます。2022 年 1 月と 4 月の窓が警報になり、もともと警報が無ければ、まとめた警報が 1 つ増えるので、拾えたと数えます。低下が無くても 2022 年 7 月の窓で警報が出ていた風車なら、3 つの窓はつながって 1 つになり、数は 1 のままなので、拾えたと数えません。低下が終わった後も、2023 年 4 月から 2024 年 1 月までに始まる窓では、学ぶ月に低下が残っています。この時は、もともとあった警報が隠れることがあります。そこで、もともと警報のあった風車では、この窓も計算し直します。
+*例。* Kelmarsh で、365 日の低下が 2022 年 1 月 15 日に始まり、2023 年 1 月 15 日には元に戻っているとします。2021 年 10 月と 2022 年 1 月に始まる窓は、低下の初日を含みます。2022 年 4・7・10 月と 2023 年 1 月に始まる窓では、初日が学ぶ月の中にあるので、一部が下がったデータで学びます。2022 年 1 月と 4 月の窓が警報になり、もともと警報が無ければ、まとめた警報が 1 つ増えるので、拾えたと数えます。低下が無くても 2022 年 7 月の窓で警報が出ていた風車なら、3 つの窓はつながって 1 つになり、数は 1 のままなので、拾えたと数えません。低下が終わった後も、2023 年 4 月から 2024 年 1 月までに始まる窓では、学ぶ月に低下が残っています。この時は、もともとあった警報が隠れることがあります。そこで、もともと警報のあった風車では、この窓も計算し直します。もともと警報の無かった風車でも、そこまでに拾えていない時は、終わった後の窓を計算します。もう拾えていれば、窓を足しても答えは変わらないので省きます。
 
 ### 3.4 答えを隠した試験
 101 基 × 4 組の記録に、それぞれ 1/4 の確率で、くじで決めた日から 3% の低下を入れました。**この低下は、記録の終わりまで続きます。** 答えを封じたまま手順を流し、後から照らしました。同じ組の記録で、その風車の低下だけを外した時より、その風車の全部の窓をまとめた警報の数が多ければ、拾えたと数えます。同じ時に相手の風車も下がるので、「1 基だけが下がる」という仮定が崩れた時に、拾える数がどれだけ減るかも分かります。合格の線は、計算の前に「予想した割合との差が 10 ポイント以内」と決めました。何を「拾えた」と数えるかは、結果を見た後に直しました（7 節）。直す前と後の、どちらの数え方でも合格でした。
@@ -54,7 +54,7 @@ Kelmarsh の 2023 年と 2024 年のファイルには、年の初めからの�
 
 P( ポアソン(λ*E*) ≤ *k* ) = 0.05
 
-を満たす λ です。起きる率がこれより大きければ、警報がこれほど少ない確率は 5% より小さくなります。もう 1 つの形では、風車ごとに違う一定の率があり、それが平均 λ の指数分布から決まるとします。この時の上限は、その平均についてのものです。この時、風車 *i* で拾える数は幾何分布 P(*n*) = (1 − *u<sub>i</sub>*) *u<sub>i</sub>*<sup>*n*</sup>、*u<sub>i</sub>* = λ*S<sub>i</sub>* / (1 + λ*S<sub>i</sub>*) になり、その合計が *k* 以下になる確率が 0.05 の λ が上限です。
+を満たす λ です。起きる率がこれより大きければ、警報がこれほど少ない確率は 5% より小さくなります。もう 1 つの形では、風車ごとに違う一定の率があり、それを平均 λ の共通の指数分布から、風車ごとに独立に引くとします。この時の上限は、その平均についてのものです。この時、風車 *i* で拾える数は幾何分布 P(*n*) = (1 − *u<sub>i</sub>*) *u<sub>i</sub>*<sup>*n*</sup>、*u<sub>i</sub>* = λ*S<sub>i</sub>* / (1 + λ*S<sub>i</sub>*) になり、その合計が *k* 以下になる確率が 0.05 の λ が上限です。
 
 1 つ目の形は、風車ごとに違う一定の率 λ<sub>i</sub> があっても、*S<sub>i</sub>* で重みを付けた平均 Σ λ<sub>i</sub>*S<sub>i</sub>* / Σ *S<sub>i</sub>* の上限になります。2 つ目の形の上限は、指数分布の平均についてのもので、101 基の平均ではありません。**2 つの大きい方を採ります。** だから、採った値は、重みを付けた平均についても、広めに取った上限になります。
 
@@ -87,12 +87,12 @@ P( ポアソン(λ*E*) ≤ *k* ) = 0.05
 
 | 365 日続く 3% の急な低下 | 警報 | 見張った年数（基・年） | 拾えた割合（比を掛ける前） | 有効年数（比を掛けた後・基・年） | 警報 ÷ 有効年数 | 率を固定した上限（重み付きの平均） | 率がばらつく上限（平均） | **モデルの片側 95% の上限・大きい方（回／基・年）** |
 |---|---|---|---|---|---|---|---|---|
-| **陸上の 3 か所** | {{sizes/3%/limits/onshore/alarms|d}} | {{watched/total_onshore|.1f}} | {{100*sizes/3%/found_share_pooled/onshore|.0f}}% | {{sizes/3%/limits/onshore/sensitive_turbine_years|.1f}} | {{sizes/3%/limits/onshore/point_value|.3f}} | **{{sizes/3%/limits/onshore/limit|.2f}}** |
-| **4 か所の、重みを付けた平均** | {{sizes/3%/limits/all/alarms|d}} | {{watched/total|.1f}} | {{100*sizes/3%/found_share_pooled/all|.0f}}% | {{sizes/3%/limits/all/sensitive_turbine_years|.1f}} | {{sizes/3%/limits/all/point_value|.3f}} | **{{sizes/3%/limits/all/limit|.3f}}** |
-| Hill of Towie | {{sizes/3%/limits/Hill/alarms|d}} | {{watched/turbine_years/Hill|.1f}} | {{100*sizes/3%/found_share/Hill|.0f}}% | {{sizes/3%/limits/Hill/sensitive_turbine_years|.1f}} | {{sizes/3%/limits/Hill/point_value|.3f}} | {{sizes/3%/limits/Hill/limit|.2f}} |
-| Penmanshiel | {{sizes/3%/limits/Pen/alarms|d}} | {{watched/turbine_years/Pen|.1f}} | {{100*sizes/3%/found_share/Pen|.0f}}% | {{sizes/3%/limits/Pen/sensitive_turbine_years|.1f}} | {{sizes/3%/limits/Pen/point_value|.3f}} | {{sizes/3%/limits/Pen/limit|.2f}} |
-| Kelmarsh | {{sizes/3%/limits/Kel/alarms|d}} | {{watched/turbine_years/Kel|.1f}} | {{100*sizes/3%/found_share/Kel|.0f}}% | {{sizes/3%/limits/Kel/sensitive_turbine_years|.1f}} | {{sizes/3%/limits/Kel/point_value|.3f}} | {{sizes/3%/limits/Kel/limit|.2f}} |
-| Princess Amalia（洋上） | {{sizes/3%/limits/Ama/alarms|d}} | {{watched/turbine_years/Ama|.1f}} | {{100*sizes/3%/found_share/Ama|.0f}}% | {{sizes/3%/limits/Ama/sensitive_turbine_years|.1f}} | {{sizes/3%/limits/Ama/point_value|.3f}} | {{sizes/3%/limits/Ama/limit|.3f}} |
+| **陸上の 3 か所** | {{sizes/3%/limits/onshore/alarms|d}} | {{watched/total_onshore|.1f}} | {{100*sizes/3%/found_share_pooled/onshore|.0f}}% | {{sizes/3%/limits/onshore/sensitive_turbine_years|.1f}} | {{sizes/3%/limits/onshore/point_value|.3f}} | {{sizes/3%/limits/onshore/limit_same_rate|.2f}} | {{sizes/3%/limits/onshore/limit_varying_rate|.2f}} | **{{sizes/3%/limits/onshore/limit|.2f}}** |
+| **4 か所の、重みを付けた平均** | {{sizes/3%/limits/all/alarms|d}} | {{watched/total|.1f}} | {{100*sizes/3%/found_share_pooled/all|.0f}}% | {{sizes/3%/limits/all/sensitive_turbine_years|.1f}} | {{sizes/3%/limits/all/point_value|.3f}} | {{sizes/3%/limits/all/limit_same_rate|.3f}} | {{sizes/3%/limits/all/limit_varying_rate|.3f}} | **{{sizes/3%/limits/all/limit|.3f}}** |
+| Hill of Towie | {{sizes/3%/limits/Hill/alarms|d}} | {{watched/turbine_years/Hill|.1f}} | {{100*sizes/3%/found_share/Hill|.0f}}% | {{sizes/3%/limits/Hill/sensitive_turbine_years|.1f}} | {{sizes/3%/limits/Hill/point_value|.3f}} | {{sizes/3%/limits/Hill/limit_same_rate|.2f}} | {{sizes/3%/limits/Hill/limit_varying_rate|.2f}} | {{sizes/3%/limits/Hill/limit|.2f}} |
+| Penmanshiel | {{sizes/3%/limits/Pen/alarms|d}} | {{watched/turbine_years/Pen|.1f}} | {{100*sizes/3%/found_share/Pen|.0f}}% | {{sizes/3%/limits/Pen/sensitive_turbine_years|.1f}} | {{sizes/3%/limits/Pen/point_value|.3f}} | {{sizes/3%/limits/Pen/limit_same_rate|.2f}} | {{sizes/3%/limits/Pen/limit_varying_rate|.2f}} | {{sizes/3%/limits/Pen/limit|.2f}} |
+| Kelmarsh | {{sizes/3%/limits/Kel/alarms|d}} | {{watched/turbine_years/Kel|.1f}} | {{100*sizes/3%/found_share/Kel|.0f}}% | {{sizes/3%/limits/Kel/sensitive_turbine_years|.1f}} | {{sizes/3%/limits/Kel/point_value|.3f}} | {{sizes/3%/limits/Kel/limit_same_rate|.2f}} | {{sizes/3%/limits/Kel/limit_varying_rate|.2f}} | {{sizes/3%/limits/Kel/limit|.2f}} |
+| Princess Amalia（洋上） | {{sizes/3%/limits/Ama/alarms|d}} | {{watched/turbine_years/Ama|.1f}} | {{100*sizes/3%/found_share/Ama|.0f}}% | {{sizes/3%/limits/Ama/sensitive_turbine_years|.1f}} | {{sizes/3%/limits/Ama/point_value|.3f}} | {{sizes/3%/limits/Ama/limit_same_rate|.3f}} | {{sizes/3%/limits/Ama/limit_varying_rate|.3f}} | {{sizes/3%/limits/Ama/limit|.3f}} |
 
 たとえば 4 か所では、見張った {{watched/total|.1f}} 基・年 × 拾えた割合 × {{blinded/ratio|.3f}} ＝ 有効年数 {{sizes/3%/limits/all/sensitive_turbine_years|.1f}} 基・年です。警報が {{watched/alarms_total|d}} 件の時、3.5 節の 2 つの形の大きい方が {{sizes/3%/limits/all/limit|.3f}} になります。
 
@@ -105,7 +105,7 @@ P( ポアソン(λ*E*) ≤ *k* ) = 0.05
 | 陸上の 3 か所 | {{main/onshore|.2f}} | {{sizes/3%/lasting_to_end_of_record/limits/onshore/limit|.2f}} | {{sizes/3%/sensitivity/onshore/uncertain_detection|.2f}} | {{sizes/3%/sensitivity/onshore/one_alarm_per_turbine|.2f}} | {{as_planned/main/onshore|.2f}} |
 | 4 か所の、重みを付けた平均 | {{main/all|.3f}} | {{sizes/3%/lasting_to_end_of_record/limits/all/limit|.3f}} | {{sizes/3%/sensitivity/all/uncertain_detection|.3f}} | {{sizes/3%/sensitivity/all/one_alarm_per_turbine|.3f}} | {{as_planned/main/all|.3f}} |
 
-- 「警報は 1 件」は、1 つずつの低下の検出率は測った値のままで、同じ風車で拾えた低下の警報が全部 1 件にまとまるとした場合です。この時の上限は、警報の鳴った風車の数から計算します。低下の重なりで検出率そのものが変わる場合は、計算していません。
+- 「警報は 1 件」は、1 つずつの低下の検出率は測った値のままで、同じ風車で拾えた低下の警報が全部 1 件にまとまるとした場合です。この時の上限は、警報の鳴った風車の数から、どの風車でも率が同じか、率を指数分布から独立に引くと仮定して計算します。主の上限と違い、勝手な一定の率の重み付きの平均の上限にはなりません（低下が一部の風車に集まると、その風車からは何回起きても 1 件しか出ないため）。低下の重なりで検出率そのものが変わる場合は、計算していません。
 - いちばん右の列は、最初の数え方での値です。もとからの警報につながって鳴った分まで「拾えた」に入れていました。入れた低下を終わらせておらず、終わった後にもとの警報が隠れることも見落としていました。どれも結果を見た後に直しました。初めの 2 回の直しで上限は緩み、その後の直しは 7 節のとおりです。
 - 本物の低下を見逃すと、低下を入れる先の記録が下がっているので、しばらくは、入れた低下が見つけやすく出るかもしれません。見逃した低下の後の 12 か月を「見張っていない」とみなす近似式では、初めて 5% を下回る点が、陸上 {{sizes/3%/sensitivity/onshore/missed_declines_approximation/first_below_5_percent|.2f}}・4 か所 {{sizes/3%/sensitivity/all/missed_declines_approximation/first_below_5_percent|.3f}} です。この式は、1 年に何回も低下が起きるような率では意味を失うので、目安であって、上限ではありません。
 
@@ -160,7 +160,7 @@ make/      もとの出力 → 表 → 図 → 本文 を作るコード。4.1�
 ```
 図と本文だけなら `python -I make/figures.py` と `python -I make/build.py` で作り直せます。整理した配列から分析をやり直す手順（同じ低下を使った、答えを隠した試験も）と、公開データから配列を作るコードの一覧は、[code/README.md](code/README.md) にあります。全部を通した流しは、別の計算機では試していません。
 
-計算の前に、数え方と合格の線を書いた文書の指紋（SHA-256）を取りました。**計算の後、3 回のレビューと自分の点検で数え方の誤りが見つかり、主の結果には直した数え方を使っています。** 直したのは、何を「拾えた」と数えるか（隠した試験も）・低下の終わり・どの窓を計算し直すか・ゆっくりした低下の上限の式（最初の 2 つの式は、作り物の例で 95% に届きませんでした）です。直す前の数は、4.4 節と `results/summary.json` の `as_planned` に残しています。上限・答えを隠した試験・そのもとの表は、別の書き方のコードで数え直して一致を確かめました。低下の混ざったデータでの学び直しは、全部ではなく、くじで選んだ分だけをやり直しています。数え直しの一致は、決めたとおりに計算できたことを示すもので、決め方が正しいことを示すものではありません。実際、窓についての 2 つの誤りは、数え直しでは見つかりませんでした。そこで、くじで選んだ例では、低下を記録そのものに入れ、窓を選ばずに全部の窓を計算して比べました（{{brute_force/cases|d}} 例のうち {{brute_force/same|d}} 例で同じ答え）。初めの計算は、並列の流し方の誤りで 1 回止まり、答えを開く前に、その部分だけを直して続けました。
+計算の前に、数え方と合格の線を書いた文書の指紋（SHA-256）を取りました。**計算の後、何回かのレビューと自分の点検で数え方の誤りが見つかり、主の結果には直した数え方を使っています。** 直したのは、何を「拾えた」と数えるか（隠した試験も）・低下の終わり・どの窓を計算し直すか・ゆっくりした低下の上限の式（最初の 2 つの式は、作り物の例で 95% に届きませんでした）です。直す前の数は、4.4 節と `results/summary.json` の `as_planned` に残しています。上限・答えを隠した試験・そのもとの表は、別の書き方のコードで数え直して一致を確かめました。低下の混ざったデータでの学び直しは、全部ではなく、くじで選んだ分だけをやり直しています。数え直しの一致は、決めたとおりに計算できたことを示すもので、決め方が正しいことを示すものではありません。実際、窓についての 2 つの誤りは、数え直しでは見つかりませんでした。そこで、くじで選んだ例では、低下を記録そのものに入れ、窓を選ばずに全部の窓を計算して比べました（{{brute_force/cases|d}} 例のうち {{brute_force/same|d}} 例で同じ答え）。初めの計算は、並列の流し方の誤りで 1 回止まり、答えを開く前に、その部分だけを直して続けました。
 
 ## 8. 利用条件
 プログラム（`code/` と `make/` の `*.py`）と、`code/README.md` の技術的な説明は MIT ライセンス（[LICENSE](LICENSE)）です。論文の本文（`README.md`・`README.ja.md` と、`make/` にあるその元）・`DATA.md`・図・`results/` の表（CSV と JSON）は、作者が権利を持つ範囲で CC BY 4.0（[LICENSE-CC-BY-4.0.md](LICENSE-CC-BY-4.0.md)）です。もとのデータの帰属は [DATA.md](DATA.md) にあります。もとのデータの利用条件が当てはまる範囲ではそれに従い、表を使う時も、もとのデータを引用してください。

@@ -808,6 +808,8 @@
   }
  },
  "brute_force": {
+  "windows": 2246,
+  "cases_with_all_windows": 146,
   "cases": 272,
   "same": 272,
   "found_only_by_brute_force": 0,

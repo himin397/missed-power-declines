@@ -20,7 +20,7 @@ sys.dont_write_bytecode = True                                           # compi
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RESULTS = os.path.join(HERE, "results")
-OUT = tempfile.mkdtemp()                                                 # written here first, moved to results/ at the end
+OUT = tempfile.mkdtemp(dir=HERE)                                         # written here first (same file system as results/), moved there at the end
 NAMES = {"Hill": "Hill of Towie", "Pen": "Penmanshiel", "Kel": "Kelmarsh", "Ama": "Princess Amalia"}
 T = {"Hill": [f"T{k:02d}" for k in range(1, 22)], "Pen": [f"T{k:02d}" for k in (1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15)], "Kel": [f"T{k:02d}" for k in range(1, 7)], "Ama": [f"G{k:03d}" for k in range(1, 61)]}
 OLD = {"Hill": "Hill of Towie", "Pen": "Penmanshiel", "Kel": "Kelmarsh", "Ama": "Princess Amalia（洋上）"}
@@ -131,7 +131,10 @@ def main():
         S["slow"][to] = {"turbines_minus_watched": sum(v["turbines"].values()) - v["rates"]["1%"]["watched_total"], "turbines": sum(v["turbines"].values()), "turbines_onshore": on(v["turbines"]), "turbines_with_alarm": sum(v["turbines_with_alarm"].values()), "turbines_with_alarm_onshore": on(v["turbines_with_alarm"]), "names": v["names"],
                          "rates": {r: {"watched": w["watched_total"], "watched_onshore": on(w["watched"]), "two_step_limit": {PLACES[p[:-len("［直した・前］")]]: q[0] for p, q in F["ゆっくりした低下（参考値）"][n]["年 " + r].items()}} for r, w in v["rates"].items()}}
     R = rows(os.path.join(top, "直し_総当たり.csv"))
-    S["brute_force"] = {"cases": len(R), "same": sum(r["総当たり"] == r["222"] for r in R), "found_only_by_brute_force": sum((r["総当たり"], r["222"]) == ("1", "0") for r in R), "found_only_by_the_rule": sum((r["総当たり"], r["222"]) == ("0", "1") for r in R)}
+    G = json.load(open(os.path.join(top, "直し_総当たり.json"), encoding="utf-8"))
+    if not (G["例"] == len(R) > 0 and G["同じ"] == G["例"] and G["照らした窓"] > 0 and G["窓のずれの違い"] == 0):
+        raise SystemExit(f"stop: the brute-force check is incomplete or disagrees {G}")
+    S["brute_force"] = {"windows": G["照らした窓"], "cases_with_all_windows": G["集まりと数まで比べた例"], "cases": len(R), "same": sum(r["総当たり"] == r["222"] for r in R), "found_only_by_brute_force": sum((r["総当たり"], r["222"]) == ("1", "0") for r in R), "found_only_by_the_rule": sum((r["総当たり"], r["222"]) == ("0", "1") for r in R)}
     S["as_planned"] = {"main": {PLACES[p]: v for p, v in F["先に決めた数（直す前）"].items()},
                        "sudden": {"sizes": {k: {"found_share": v["拾える割合"], "all": limit(v["4 か所"]), "all_if_alone": limit(v["4 か所（1 基だけが下がるとした時）"]), "by_farm": {s: limit(w) for s, w in v["発電所ごと"].items()}, "without_farm": {s: limit(w) for s, w in v["1 か所ずつ抜いた"].items()}} for k, v in f["低下の大きさごと"].items()}},
                        "blinded": {"declines": K["低下の数"], "found": K["拾えた数"], "expected": K["予想の数"], "difference": K["差"], "passed": K["答え"] == "はい", "found_if_alone": K["1 基だけなら拾えた数"], "ratio": K["比（拾えた ÷ 1 基だけなら拾えた）"], "path_check": K["道の照合（比べた窓・いちばん大きい違い）"],
@@ -260,8 +263,10 @@ def check(S, watched, F):
                 if q is None:                                                   # no limit: even half cannot be rejected
                     if left(.5) <= .025:
                         raise SystemExit(f"stop: two-step limit {name}{g} {rate} should have a value")
-                else:
+                else:                                                           # q must be the largest value that cannot be rejected, and 0.5 must be rejected
                     agree(f"two-step limit {name}{g} {rate}", left(q), .025)
+                    if not all(left(v) <= .025 + 1e-12 for v in [q + (.5 - q) * j / 2000 for j in range(1, 2001)]):
+                        raise SystemExit(f"stop: two-step limit {name}{g} {rate} is not the largest value left")
 
 
 if __name__ == "__main__":

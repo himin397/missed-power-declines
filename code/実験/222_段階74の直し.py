@@ -161,7 +161,7 @@ def after_table(top):
 
 
 def early(W, D, B, lims):
-    """元から鳴らない風車の、365 日で戻る低下で、関わる窓（と、計算し直した窓）だけで拾えた組の集まり"""
+    """365 日で戻る低下で、関わる窓（と、計算し直した窓）だけで、どれかの窓が鳴った組の集まり（元から鳴る風車も入る。呼ぶ側が、元から鳴らない風車だけに使う）。B は使わない"""
     again = {k: dict(zip(v["x"], v["戻る"])) for k, v in D.groupby(["site", "i", "日", "低下"])}
     return {k for k, v in W.groupby(["site", "i", "日", "低下"], sort=False) if any(e < -lims[k[0]][k[1]] for e in {**dict(zip(v["x"], v["e"])), **again.get(k, {})}.values())}
 

@@ -10,7 +10,7 @@ These are the original scripts, unchanged, so file names, comments and printed m
 | `実験/219_…` | Blinded injections: make, solve, open (section 3.4) |
 | `実験/220_…` | Upper limits for sudden and slow declines (section 3.5) |
 | `実験/221_…` | Recount of what 218–220 produce, written separately (a sample of the regressions is repeated) |
-| `実験/222_…` | The rules behind the results of the paper, corrected after three reviews: what counts as found, declines that end after 365 days, values under other conditions, the two-step bound for slow declines (sections 3.3–3.5, 4.2–4.5) |
+| `実験/222_…` | The rules behind the results of the paper, corrected after the reviews: what counts as found, declines that end after 365 days, values under other conditions, the two-step bound for slow declines (sections 3.3–3.5, 4.2–4.5) |
 | `実験/223_…` | Recount of 222, written separately (a sample of its regressions is repeated) |
 | `実験/226_…` | Check by brute force: for a random sample, the decline is put into the record itself and **all** windows are calculated, without selecting any |
 | `実験/test_218_…`, `test_221_…`, `test_222_…`, `mutate_218.py`, `mutate_222.py` | Tests on synthetic farms, a full dress rehearsal, and mutation tests |
@@ -52,7 +52,7 @@ python -I 実験/86_気象の再解析の取得.py <weather>
 python -I 実験/101_段差を除いた傾き.py 計算 <weather> HillOfTowie <raw>/段階14/配列2 <raw>/段階25/Hill.csv        (likewise Pen.csv, Kel.csv)
 python -I 実験/114_定格より下だけの低下.py <raw> <raw>/段階27/定格より下だけ_直し.json
 ```
-`86` downloads hourly ERA5 and MERRA-2 reanalysis for the coordinates of the three onshore farms (Open-Meteo and NASA POWER; it sends only coordinates and dates). `101` needs it, and `114` reads the output of `101`; section 4.1 uses `114`.
+`86` downloads hourly ERA5 and MERRA-2 reanalysis for the coordinates of the three onshore farms (Open-Meteo and NASA POWER; it sends only coordinates and dates). The free Open-Meteo API is for non-commercial use only (https://open-meteo.com/en/terms); for other uses, obtain the data under suitable terms. None of these data are stored here, and they are not used for the numbers of the paper. `101` needs it, and `114` reads the output of `101`; section 4.1 uses `114`.
 
 **1. The analysis as it was planned**
 ```
@@ -79,6 +79,7 @@ python -I 実験/221_段階74の数え直し.py <raw> <out> <out>/答え.json <o
 ```
 python -I 実験/222_段階74の直し.py 計算 <raw> <out>
 python -I 実験/222_段階74の直し.py 後 <raw> <out>
+python -I 実験/222_段階74の直し.py 後の残り <raw> <out>
 python -I 実験/222_段階74の直し.py 続き <raw> <out>
 python -I 実験/222_段階74の直し.py 隠した <raw> <out> <problem> <out>/答え.json
 python -I 実験/222_段階74の直し.py 外した <raw> <out> <problem> <out>/答え.json
