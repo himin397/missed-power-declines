@@ -1,0 +1,88 @@
+# Code as it was run
+
+These are the original scripts, unchanged, so file names, comments and printed messages are in Japanese. The folder names `実験` (experiments) and `道具箱` (toolbox) must stay as they are: the scripts load each other by path.
+
+## What each script does
+| Script | Role |
+|---|---|
+| `道具箱/mihari.py` | The monitoring tool: expected power from the other turbines, thresholds, alarms |
+| `実験/218_…` | Scan of onset days: does the procedure find a decline whenever it starts? (section 3.3) |
+| `実験/219_…` | Blinded injections: make, solve, open (section 3.4) |
+| `実験/220_…` | Upper limits for sudden and slow declines (section 3.5) |
+| `実験/221_…` | Recount of what 218–220 produce, written separately (a sample of the regressions is repeated) |
+| `実験/222_…` | The rules behind the results of the paper, corrected after three reviews: what counts as found, declines that end after 365 days, values under other conditions, the two-step bound for slow declines (sections 3.3–3.5, 4.2–4.5) |
+| `実験/223_…` | Recount of 222, written separately (a sample of its regressions is repeated) |
+| `実験/226_…` | Check by brute force: for a random sample, the decline is put into the record itself and **all** windows are calculated, without selecting any |
+| `実験/test_218_…`, `test_221_…`, `test_222_…`, `mutate_218.py`, `mutate_222.py` | Tests on synthetic farms, a full dress rehearsal, and mutation tests |
+| `実験/57_…`, `68_…`, `108_…` | Turn the published files of Hill of Towie, Penmanshiel / Kelmarsh and Princess Amalia into arrays and mark the usable rows |
+| `実験/75_…`, `109_…` | Deviations of every six-month window without any injected decline |
+| `実験/83_…`, `109_…` | Deviations of twelve-month windows several years apart |
+| `実験/114_…` | Declines applied to below-rated rows only, with the windows of the two lines above |
+| the others | Parts loaded by the scripts above |
+
+## Running it
+Python 3.11 with `numpy 1.26.4`, `pandas 3.0.6`, `scikit-learn 1.9.1`, `scipy 1.17.1` (and `matplotlib` for the figures).
+
+The tests need no data:
+```
+python -I 実験/test_218_多くても何件か.py
+python -I 実験/test_221_数え直しが壊れに気づくか.py
+python -I 実験/test_222_段階74の直し.py
+```
+The full analysis needs the published data (see [DATA.md](../DATA.md)). In the commands below, `<raw>` is the folder with all intermediate outputs, `<out>` is `<raw>/段階74`, and `<problem>` is a new folder outside both. The folder names inside `<raw>` are fixed in `SITES` of `218`.
+
+Two inputs from the Hill of Towie data set are looked up at fixed places inside `code/` (they are not included here, and `.gitignore` keeps them out):
+- `code/参考/段階14_HillOfTowie/Hill_of_Towie_AeroUp_install_dates.csv`, the dates of the blade retrofit, needed by every step that reads the Hill of Towie arrays;
+- `code/データ/HillOfTowie/<year>/`, the unpacked yearly files, needed by `57` only.
+
+**0. From the published files to arrays and window tables.** These scripts belong to earlier steps of the project. The list shows what each one reads and writes; each script states its arguments in its first lines. **This part is documented, not tested as a chain, and not tested on another machine.**
+
+| Script | Reads | Writes |
+|---|---|---|
+| `57` | Hill of Towie, yearly files unpacked to `データ/HillOfTowie/<year>` | `<raw>/段階14/配列2/<year>.npz` |
+| `68` | Penmanshiel and Kelmarsh zip files (one folder per farm) | `<raw>/段階17/配列_Pen2`, `<raw>/段階17/配列_Kel3` |
+| `108 配列`, then `108 印 … 主 1 3` | Princess Amalia CSV files | `<raw>/段階27/配列` |
+| `75` | the arrays of the three onshore farms | `<raw>/段階17/Hill.csv`, `Pen_2.csv`, `Kel.csv` |
+| `83` | the same | `<raw>/段階18/Hill.csv`, `Pen.csv`, `Kel.csv` |
+| `109 急な低下`, `109 ゆっくり` | the Princess Amalia arrays | `<raw>/段階27/急.csv`, `ゆっくり.csv` |
+| `101 計算` | the onshore arrays and weather data | `<raw>/段階25/Hill.csv`, `Pen.csv`, `Kel.csv` (read by `114`, not used for this paper) |
+| `114` | the tables above | `<raw>/段階27/定格より下だけ_直し.json` (section 4.1) |
+
+**1. The analysis as it was planned**
+```
+python -I 実験/218_急な低下はいつ始まっても拾えるか.py 元 <raw> <out>
+python -I 実験/218_急な低下はいつ始まっても拾えるか.py いつ <raw> <out>
+```
+The blinded test comes in two forms. **To repeat the test of the paper**, rebuild it from the published list of hidden declines (run from the folder above this one):
+```
+python -I make/replay.py <raw> <problem> <out>/答え.json
+```
+**For a new test**, draw new declines. They come from the random source of the operating system, so the values of section 4.3, the factor *r* and the limits will differ from the paper:
+```
+python -I 実験/219_答えを隠した低下.py 作る <raw> <problem> <out>/答え.json
+```
+Then, in both cases:
+```
+python -I 実験/219_答えを隠した低下.py 解く <raw> <problem> <out>/解答.csv
+python -I 実験/219_答えを隠した低下.py 開ける <raw> <problem> <out> <out>/答え.json <sha256 of it> <out>/解答.csv <sha256 of it> <out>/目隠し.json
+python -I 実験/220_多くても何件か.py <raw> <out> <out>/まとめ.json
+python -I 実験/221_段階74の数え直し.py <raw> <out> <out>/答え.json <out>/解答.csv
+```
+**2. The corrected rules, which give the results of the paper**
+```
+python -I 実験/222_段階74の直し.py 計算 <raw> <out>
+python -I 実験/222_段階74の直し.py 後 <raw> <out>
+python -I 実験/222_段階74の直し.py 続き <raw> <out>
+python -I 実験/222_段階74の直し.py 隠した <raw> <out> <problem> <out>/答え.json
+python -I 実験/222_段階74の直し.py 外した <raw> <out> <problem> <out>/答え.json
+python -I 実験/222_段階74の直し.py まとめ <raw> <out>
+python -I 実験/223_段階74の直しの数え直し.py <raw> <out>
+python -I 実験/226_段階74の総当たり.py <raw> <out> <out>/直し_総当たり.csv
+```
+**3. Tables, figures and text** (run from the folder above this one)
+```
+python -I make/export.py <raw> <raw>/段階74/答え.json <raw>/段階74/解答.csv
+python -I make/figures.py
+python -I make/build.py
+```
+`make/replay.py` reads `results/blinded_injections.csv`, and `make/export.py` writes that folder anew, so run the former first. The onset days of section 4.2 come from a fixed seed and are the same in every run. The scripts refuse to overwrite existing outputs.

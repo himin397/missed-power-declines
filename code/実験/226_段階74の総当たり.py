@@ -1,0 +1,138 @@
+"""段階 74 の「拾えた」の答え（222 の found・hidden）を、どの窓を計算し直すかを決めずに確かめる：低下を記録そのものに入れて、判定する窓の全部で見込みを学び直し、まとめた警報の数を比べる。
+222 と 223 は「この窓だけ計算し直せば足りる」という同じ考え方を使うので、窓の選び方が間違っていても両方が同じ答えになる（round-95・96 の後に見つかった 2 つの誤りは、どちらもこの形だった）。
+- くじの日：元から鳴る風車は全部の風車で EACH 日ずつ・元から鳴らない風車は発電所ごとに REST 個（でたらめ）。3% を 4 分の 3・2% と 5% を 8 分の 1 ずつ。続く低下と、365 日で戻る低下の両方
+- 隠した低下：でたらめに BLIND 個。ほかの風車の低下だけを入れた記録で、全部の窓
+- 元から鳴らない風車の 365 日で戻る低下は、222 が終わった後の窓を計算していない（鳴れば、拾えた数が増えるだけ）。「総当たりだけが拾えた」は数えて出し、「222 だけが拾えた」があれば誤り
+配列の読み込みと回帰の形は 221 の部品を使う。222 の部品は、答えを作る時だけに使う。
+使い方：.venv/bin/python -I 実験/226_段階74の総当たり.py <結果/生 のフォルダ> <段階 74 の出力フォルダ> <出力の CSV（まだ無いもの）>
+"""
+import csv
+import datetime as dt
+import importlib.util
+import json
+import os
+import random
+import sys
+
+import numpy as np
+import pandas as pd
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+EACH, REST, BLIND = 8, 12, 24
+
+
+def load(name, rel):
+    s = importlib.util.spec_from_file_location(name, os.path.join(HERE, rel))
+    m = importlib.util.module_from_spec(s)
+    s.loader.exec_module(m)
+    return m
+
+
+N = load("m221", "221_段階74の数え直し.py")
+KEEP = {}
+
+
+def every(job):
+    """(raw, 発電所, 風車, 始まりの日, 低下, 続く・戻る・無し, ほかの風車の低下) → 判定する窓の全部のずれ"""
+    raw, s, i, day, drop, kind, others = job
+    if s not in KEEP:
+        KEEP.clear()
+        KEEP[s] = N.Farm(s, raw)
+    F, d = KEEP[s], dt.date.fromisoformat(day)
+    a, z = F.at(d), F.at(d + dt.timedelta(days=365)) if kind == "戻る" else 10 ** 12
+    was, t = F.p, np.arange(len(F.p))
+    if others:
+        F.p = np.array(F.p, dtype=float)
+        for j, b in others:
+            F.p[:, j] = F.lower(t, F.p[:, j], F.at(dt.date.fromisoformat(b)), drop)
+    out = {}
+    try:
+        own = F.p[:, i].astype(np.float64)
+        if kind != "無し":
+            own = np.where((t >= a) & (t < z) & (own < .97 * F.rated), own * (1 - drop), own)
+        for k in range(N.PLACE[s][4]):
+            x = N.month(N.PLACE[s][3], 3 * k)
+            tl, te = F.pick(i, N.first(N.month(x, -12)), N.first(x))[0], F.pick(i, N.first(x), N.first(N.month(x, 6)))[0]
+            xl, xe = F.table(i, tl), F.table(i, te)
+            keep = ~np.isnan(xl).all(axis=0)
+            out[x] = float(own[te].sum() / N.A.M.fit(xl[:, keep], own[tl]).predict(xe[:, keep]).sum() - 1)
+    finally:
+        F.p = was
+    return out
+
+
+def many(jobs):
+    from multiprocessing import get_context
+    with get_context("spawn").Pool(6) as pool:
+        return pool.map(every, jobs, chunksize=1)
+
+
+def count(site, marks):
+    bell = [N.month(N.PLACE[site][3], 3 * k) in marks for k in range(N.PLACE[site][4])]
+    return sum(b and not (k and bell[k - 1]) for k, b in enumerate(bell))
+
+
+def main():
+    raw, top, out = sys.argv[1:]
+    if os.path.exists(out):
+        sys.exit("止める：出力が既にある")
+    os.environ["OMP_NUM_THREADS"] = "1"
+    Z = load("m222", "222_段階74の直し.py")
+    rd = lambda f: pd.read_csv(os.path.join(top, f), dtype={"x": str, "日": str})
+    B, W, D, L, Q, H, U, S = (rd(f) for f in ("元.csv", "いつ.csv", "直し_いつ.csv", "直し_後の窓.csv", "直し_続いた窓.csv", "直し_隠した低下.csv", "直し_自分だけ外した.csv", "解答.csv"))
+    events = json.load(open(os.path.join(top, "答え.json"), encoding="utf-8"))
+    lims = {s: Z.A.limits(s, raw)[0] for s in Z.A.SITES}
+    F = {k: Z.found(W, D, L, Q, B, lims, k) for k in ("続く", "戻る")}
+    ring0 = {}
+    for s, i, x, e in B[["site", "i", "x", "e"]].itertuples(index=False):
+        ring0.setdefault((s, i), set())
+        if e < -lims[s][i]:
+            ring0[s, i].add(x)
+    random.seed(226)
+    days = {}
+    for s, i, d, _ in F["続く"]:
+        days.setdefault((s, i), set()).add(d)
+    pick = [(s, i, d) for (s, i), v in days.items() if ring0[s, i] for d in random.sample(sorted(v), EACH)]
+    for s in N.PLACE:
+        pick += random.sample(sorted((s, i, d) for (t, i), v in days.items() if t == s and not ring0[s, i] for d in v), REST)
+    jobs = [(raw, s, i, d, random.choice([.03] * 6 + [.02, .05]), k, None) for s, i, d in sorted(pick) for k in ("続く", "戻る")]
+    few = sorted(random.sample(range(len(events)), BLIND), key=lambda n: events[n]["site"])
+    hide = [(raw, events[n]["site"], events[n]["i"], events[n]["日"], .03, "無し", [(v["i"], v["日"]) for j, v in enumerate(events) if j != n and (v["組"], v["site"]) == (events[n]["組"], events[n]["site"])]) for n in few]
+    R = many(jobs + hide)
+    rows, bad, more = [], [], 0
+    for (_, s, i, d, drop, k, _), e in zip(jobs, R):
+        t = -lims[s][i]
+        brute, mine = count(s, {x for x, v in e.items() if v < t}) > count(s, ring0[s, i]), bool(F[k][s, i, d, drop])
+        rows.append({"種類": k, "発電所": s, "風車": i, "日": d, "低下": drop, "元から鳴る": int(bool(ring0[s, i])), "総当たり": int(brute), "222": int(mine)})
+        if brute and not mine and k == "戻る" and not ring0[s, i]:
+            more += 1
+        elif brute != mine:
+            bad.append(rows[-1])
+    solved = {}
+    for k, s, i, x, e in S[["組", "site", "i", "x", "e"]].itertuples(index=False):
+        solved.setdefault((k, s, i), {})[x] = e
+    P = Z.hidden(H, S, U, Q, B, lims, events)
+    for n, e in zip(few, R[len(jobs):]):
+        v = events[n]
+        s, i = v["site"], v["i"]
+        t = -lims[s][i]
+        brute = count(s, {x for x, w in solved[v["組"], s, i].items() if w < t}) > count(s, {x for x, w in e.items() if w < t})
+        rows.append({"種類": "隠した", "発電所": s, "風車": i, "日": v["日"], "低下": .03, "元から鳴る": int(bool(ring0[s, i])), "総当たり": int(brute), "222": int(P[n][0])})
+        if brute != P[n][0]:
+            bad.append(rows[-1])
+    with open(out, "w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, rows[0])
+        w.writeheader()
+        w.writerows(rows)
+    for b in bad[:20]:
+        print("違う", b)
+    for k in ("続く", "戻る", "隠した"):
+        for g in (1, 0):
+            q = [r for r in rows if r["種類"] == k and r["元から鳴る"] == g]
+            print(k, "元から鳴る風車" if g else "ほかの風車", "拾えた", sum(r["総当たり"] for r in q), "/", len(q), "・222 と同じ", sum(r["総当たり"] == r["222"] for r in q))
+    print(f"総当たり：{len(rows) - len(bad) - more}/{len(rows)} が同じ・違い {len(bad)}・総当たりだけが拾えた（数えない側に倒した分）{more}・当てはめ {sum(len(e) for e in R)} 回")
+    raise SystemExit(bool(bad))
+
+
+if __name__ == "__main__":
+    main()

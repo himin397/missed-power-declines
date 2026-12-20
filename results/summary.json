@@ -1,0 +1,1395 @@
+{
+ "detection_from_window_start": {
+  "Hill": {
+   "judged": 189,
+   "alarms": {
+    "0%": 3,
+    "1%": 19,
+    "2%": 72,
+    "3%": 122,
+    "5%": 170
+   }
+  },
+  "Pen": {
+   "judged": 126,
+   "alarms": {
+    "0%": 3,
+    "1%": 28,
+    "2%": 77,
+    "3%": 113,
+    "5%": 124
+   }
+  },
+  "Kel": {
+   "judged": 90,
+   "alarms": {
+    "0%": 2,
+    "1%": 22,
+    "2%": 57,
+    "3%": 80,
+    "5%": 89
+   }
+  },
+  "Ama": {
+   "judged": 840,
+   "alarms": {
+    "0%": 1,
+    "1%": 17,
+    "2%": 296,
+    "3%": 641,
+    "5%": 772
+   }
+  }
+ },
+ "slow_detection": {
+  "Hill": {
+   "1": {
+    "judged": 147,
+    "0%": 8,
+    "0.5%": 16,
+    "1%": 39,
+    "1.6%": 74
+   },
+   "2": {
+    "judged": 147,
+    "0%": 5,
+    "0.5%": 28,
+    "1%": 61,
+    "1.6%": 115
+   },
+   "3": {
+    "judged": 147,
+    "0%": 8,
+    "0.5%": 33,
+    "1%": 97,
+    "1.6%": 129
+   },
+   "4": {
+    "judged": 63,
+    "0%": 4,
+    "0.5%": 19,
+    "1%": 46,
+    "1.6%": 60
+   }
+  },
+  "Pen": {
+   "1": {
+    "judged": 98,
+    "0%": 12,
+    "0.5%": 29,
+    "1%": 60,
+    "1.6%": 83
+   },
+   "2": {
+    "judged": 98,
+    "0%": 3,
+    "0.5%": 43,
+    "1%": 88,
+    "1.6%": 98
+   },
+   "3": {
+    "judged": 98,
+    "0%": 7,
+    "0.5%": 73,
+    "1%": 96,
+    "1.6%": 98
+   },
+   "4": {
+    "judged": 42,
+    "0%": 2,
+    "0.5%": 29,
+    "1%": 41,
+    "1.6%": 42
+   }
+  },
+  "Kel": {
+   "1": {
+    "judged": 78,
+    "0%": 12,
+    "0.5%": 26,
+    "1%": 51,
+    "1.6%": 61
+   },
+   "2": {
+    "judged": 78,
+    "0%": 12,
+    "0.5%": 33,
+    "1%": 65,
+    "1.6%": 75
+   },
+   "3": {
+    "judged": 78,
+    "0%": 15,
+    "0.5%": 50,
+    "1%": 72,
+    "1.6%": 78
+   },
+   "4": {
+    "judged": 54,
+    "0%": 9,
+    "0.5%": 28,
+    "1%": 52,
+    "1.6%": 54
+   },
+   "5": {
+    "judged": 30,
+    "0%": 1,
+    "0.5%": 14,
+    "1%": 29,
+    "1.6%": 30
+   }
+  },
+  "Ama": {
+   "1": {
+    "judged": 720,
+    "0%": 37,
+    "0.5%": 151,
+    "1%": 501,
+    "1.6%": 683
+   },
+   "2": {
+    "judged": 720,
+    "0%": 51,
+    "0.5%": 296,
+    "1%": 661,
+    "1.6%": 696
+   },
+   "3": {
+    "judged": 720,
+    "0%": 39,
+    "0.5%": 460,
+    "1%": 680,
+    "1.6%": 698
+   },
+   "4": {
+    "judged": 480,
+    "0%": 44,
+    "0.5%": 354,
+    "1%": 444,
+    "1.6%": 461
+   },
+   "5": {
+    "judged": 240,
+    "0%": 19,
+    "0.5%": 193,
+    "1%": 227,
+    "1.6%": 232
+   }
+  }
+ },
+ "watched": {
+  "turbine_years": {
+   "Hill": 52.435318275153975,
+   "Pen": 35.033538672142356,
+   "Kel": 23.999999999999986,
+   "Ama": 224.88706365503083
+  },
+  "total": 336.35592060232716,
+  "alarms": {
+   "Hill": 3,
+   "Pen": 3,
+   "Kel": 2,
+   "Ama": 1
+  },
+  "alarms_total": 9,
+  "turbines_with_alarm": {
+   "Ama": 1,
+   "Hill": 2,
+   "Kel": 2,
+   "Pen": 3
+  },
+  "alarms_per_watched_year": 0.02675737053738584,
+  "total_onshore": 111.46885694729632
+ },
+ "main": {
+  "all": 0.07543079213074134,
+  "onshore": 0.22838228386191145
+ },
+ "blinded": {
+  "declines": 102,
+  "found": 67,
+  "expected": 68.42700131150713,
+  "found_share": 0.6568627450980392,
+  "expected_share": 0.6708529540343836,
+  "difference": -0.013990208936344378,
+  "passed": true,
+  "borderline": false,
+  "found_if_alone": 69,
+  "ratio": 0.9710144927536232,
+  "found_both_ways": 67,
+  "lost_together": 2,
+  "gained_together": 0,
+  "by_farm": {
+   "Hill": {
+    "found": 15,
+    "found_if_alone": 16,
+    "declines": 25
+   },
+   "Pen": {
+    "found": 6,
+    "found_if_alone": 6,
+    "declines": 10
+   },
+   "Kel": {
+    "found": 6,
+    "found_if_alone": 6,
+    "declines": 7
+   },
+   "Ama": {
+    "found": 40,
+    "found_if_alone": 41,
+    "declines": 60
+   }
+  }
+ },
+ "sizes": {
+  "2%": {
+   "found_share": {
+    "Hill": 0.32090643274853803,
+    "Pen": 0.5569709284151295,
+    "Kel": 0.5763175906913071,
+    "Ama": 0.2814584855125396
+   },
+   "turbines_never_found": {
+    "Hill": 4,
+    "Pen": 0,
+    "Kel": 0,
+    "Ama": 14
+   },
+   "limits": {
+    "all": {
+     "alarms": 9,
+     "sensitive_turbine_years": 110.17857532561572,
+     "point_value": 0.08168557247542813,
+     "limit_same_rate": 0.14254328825455517,
+     "limit_varying_rate": 0.14998646555255207,
+     "limit": 0.14998646555255207
+    },
+    "onshore": {
+     "alarms": 8,
+     "sensitive_turbine_years": 48.71688043726252,
+     "point_value": 0.1642141271812833,
+     "limit_same_rate": 0.29629667551856537,
+     "limit_varying_rate": 0.3322232222050028,
+     "limit": 0.3322232222050028
+    },
+    "Hill": {
+     "alarms": 3,
+     "sensitive_turbine_years": 16.339096707635225,
+     "point_value": 0.18360868129252864,
+     "limit_same_rate": 0.47454621676297803,
+     "limit_varying_rate": 0.557255281273389,
+     "limit": 0.557255281273389
+    },
+    "Pen": {
+     "alarms": 3,
+     "sensitive_turbine_years": 18.947078137864658,
+     "point_value": 0.15833575911658224,
+     "limit_same_rate": 0.40922703075982386,
+     "limit_varying_rate": 0.5033691977750535,
+     "limit": 0.5033691977750535
+    },
+    "Kel": {
+     "alarms": 2,
+     "sensitive_turbine_years": 13.430705591762624,
+     "point_value": 0.14891250398837186,
+     "limit_same_rate": 0.4687611964134893,
+     "limit_varying_rate": 0.7331793130558333,
+     "limit": 0.7331793130558333
+    },
+    "Ama": {
+     "alarms": 1,
+     "sensitive_turbine_years": 61.4616948883532,
+     "point_value": 0.01627029651259254,
+     "limit_same_rate": 0.0771840823297817,
+     "limit_varying_rate": 0.08107845388096863,
+     "limit": 0.08107845388096863
+    }
+   },
+   "lasting_to_end_of_record": {
+    "found_share": {
+     "Hill": 0.33348997493734334,
+     "Pen": 0.5879962488277585,
+     "Kel": 0.6457905544147841,
+     "Ama": 0.28704650596542486
+    },
+    "limits": {
+     "all": {
+      "alarms": 9,
+      "sensitive_turbine_years": 114.71396403098922,
+      "point_value": 0.07845601079192686,
+      "limit_same_rate": 0.13690762545589308,
+      "limit_varying_rate": 0.14392852861959451,
+      "limit": 0.14392852861959451
+     },
+     "onshore": {
+      "alarms": 8,
+      "sensitive_turbine_years": 52.03202095051033,
+      "point_value": 0.15375147560785904,
+      "limit_same_rate": 0.2774185866992495,
+      "limit_varying_rate": 0.3095787347224003,
+      "limit": 0.3095787347224003
+     },
+     "Hill": {
+      "alarms": 3,
+      "sensitive_turbine_years": 16.97979347082105,
+      "point_value": 0.17668059421072194,
+      "limit_same_rate": 0.4566402142203324,
+      "limit_varying_rate": 0.5346324454640837,
+      "limit": 0.5346324454640837
+     },
+     "Pen": {
+      "alarms": 3,
+      "sensitive_turbine_years": 20.00249977680562,
+      "point_value": 0.14998125401699652,
+      "limit_same_rate": 0.3876343764254738,
+      "limit_varying_rate": 0.4727472510071787,
+      "limit": 0.4727472510071787
+     },
+     "Kel": {
+      "alarms": 2,
+      "sensitive_turbine_years": 15.049727702883654,
+      "point_value": 0.13289276985501758,
+      "limit_same_rate": 0.4183327264230609,
+      "limit_varying_rate": 0.626179928364995,
+      "limit": 0.626179928364995
+     },
+     "Ama": {
+      "alarms": 1,
+      "sensitive_turbine_years": 62.6819430804789,
+      "point_value": 0.015953557768878912,
+      "limit_same_rate": 0.07568151664187901,
+      "limit_varying_rate": 0.079507037570447,
+      "limit": 0.079507037570447
+     }
+    }
+   },
+   "sensitivity": {
+    "all": {
+     "uncertain_detection": 0.15290768392973614,
+     "one_alarm_per_turbine": 0.15746397852612407,
+     "missed_declines_approximation": {
+      "first_below_5_percent": 0.16814525878110229,
+      "above_5_percent_again": 1.3688754789830506
+     }
+    },
+    "onshore": {
+     "uncertain_detection": 0.34320581459094673,
+     "one_alarm_per_turbine": 0.4097504909610152,
+     "missed_declines_approximation": {
+      "first_below_5_percent": 0.4331272680204616,
+      "above_5_percent_again": 1.4054604815138052
+     }
+    }
+   },
+   "found_share_pooled": {
+    "all": 0.33734351343871577,
+    "onshore": 0.45009087783072155
+   }
+  },
+  "3%": {
+   "found_share": {
+    "Hill": 0.5752923976608186,
+    "Pen": 0.7044388871522348,
+    "Kel": 0.697809719370294,
+    "Ama": 0.6749573898222545
+   },
+   "turbines_never_found": {
+    "Hill": 2,
+    "Pen": 0,
+    "Kel": 0,
+    "Ama": 7
+   },
+   "limits": {
+    "all": {
+     "alarms": 9,
+     "sensitive_turbine_years": 216.9064270055254,
+     "point_value": 0.041492546460002944,
+     "limit_same_rate": 0.0724054913398919,
+     "limit_varying_rate": 0.07543079213074134,
+     "limit": 0.07543079213074134
+    },
+    "onshore": {
+     "alarms": 8,
+     "sensitive_turbine_years": 69.51692805205877,
+     "point_value": 0.11507988376599557,
+     "limit_same_rate": 0.20764222642845664,
+     "limit_varying_rate": 0.22838228386191145,
+     "limit": 0.22838228386191145
+    },
+    "Hill": {
+     "alarms": 3,
+     "sensitive_turbine_years": 29.291273596603457,
+     "point_value": 0.10241958206787814,
+     "limit_same_rate": 0.2647087536962483,
+     "limit_varying_rate": 0.30353073639021233,
+     "limit": 0.30353073639021233
+    },
+    "Pen": {
+     "alarms": 3,
+     "sensitive_turbine_years": 23.96365403882587,
+     "point_value": 0.12518958899754626,
+     "limit_same_rate": 0.3235590246533465,
+     "limit_varying_rate": 0.39200747075489767,
+     "limit": 0.39200747075489767
+    },
+    "Kel": {
+     "alarms": 2,
+     "sensitive_turbine_years": 16.262000416629448,
+     "point_value": 0.1229860994195283,
+     "limit_same_rate": 0.38714755015219027,
+     "limit_varying_rate": 0.5808093799640883,
+     "limit": 0.5808093799640883
+    },
+    "Ama": {
+     "alarms": 1,
+     "sensitive_turbine_years": 147.38949895346647,
+     "point_value": 0.0067847438732098414,
+     "limit_same_rate": 0.03218590572648802,
+     "limit_varying_rate": 0.03341988793747843,
+     "limit": 0.03341988793747843
+    }
+   },
+   "lasting_to_end_of_record": {
+    "found_share": {
+     "Hill": 0.594298245614035,
+     "Pen": 0.7378868396373864,
+     "Kel": 0.7846224047456076,
+     "Ama": 0.6783053323593862
+    },
+    "limits": {
+     "all": {
+      "alarms": 9,
+      "sensitive_turbine_years": 221.76615183168175,
+      "point_value": 0.04058328976565778,
+      "limit_same_rate": 0.07081881654345322,
+      "limit_varying_rate": 0.07371358464754889,
+      "limit": 0.07371358464754889
+     },
+     "onshore": {
+      "alarms": 8,
+      "sensitive_turbine_years": 73.64556736005706,
+      "point_value": 0.10862839797115798,
+      "limit_same_rate": 0.19600160922957596,
+      "limit_varying_rate": 0.214549142537929,
+      "limit": 0.214549142537929
+     },
+     "Hill": {
+      "alarms": 3,
+      "sensitive_turbine_years": 30.258964973365455,
+      "point_value": 0.09914417107923751,
+      "limit_same_rate": 0.25624328309833627,
+      "limit_varying_rate": 0.29214269417933525,
+      "limit": 0.29214269417933525
+     },
+     "Pen": {
+      "alarms": 3,
+      "sensitive_turbine_years": 25.101488954359205,
+      "point_value": 0.1195148226248551,
+      "limit_same_rate": 0.3088922948766432,
+      "limit_varying_rate": 0.3698410563029874,
+      "limit": 0.3698410563029874
+     },
+     "Kel": {
+      "alarms": 2,
+      "sensitive_turbine_years": 18.28511343233241,
+      "point_value": 0.10937859408974333,
+      "limit_same_rate": 0.3443125275197656,
+      "limit_varying_rate": 0.4986635437462729,
+      "limit": 0.4986635437462729
+     },
+     "Ama": {
+      "alarms": 1,
+      "sensitive_turbine_years": 148.12058447162457,
+      "point_value": 0.006751256103715752,
+      "limit_same_rate": 0.03202704428498497,
+      "limit_varying_rate": 0.033253575000564785,
+      "limit": 0.033253575000564785
+     }
+    }
+   },
+   "sensitivity": {
+    "all": {
+     "uncertain_detection": 0.07611842902774674,
+     "one_alarm_per_turbine": 0.07709443602838344,
+     "missed_declines_approximation": {
+      "first_below_5_percent": 0.07755510240232616,
+      "above_5_percent_again": 2.8560914468859178
+     }
+    },
+    "onshore": {
+     "uncertain_detection": 0.23272716105113228,
+     "one_alarm_per_turbine": 0.267212359099644,
+     "missed_declines_approximation": {
+      "first_below_5_percent": 0.25200828593629077,
+      "above_5_percent_again": 2.6257878019276384
+     }
+    }
+   },
+   "found_share_pooled": {
+    "all": 0.6641216403210318,
+    "onshore": 0.6422606474431396
+   }
+  },
+  "5%": {
+   "found_share": {
+    "Hill": 0.7395572263993314,
+    "Pen": 0.768834010628321,
+    "Kel": 0.7464065708418888,
+    "Ama": 0.8685171658144633
+   },
+   "turbines_never_found": {
+    "Hill": 2,
+    "Pen": 1,
+    "Kel": 0,
+    "Ama": 3
+   },
+   "limits": {
+    "all": {
+     "alarms": 9,
+     "sensitive_turbine_years": 270.8605382455933,
+     "point_value": 0.03322743157159189,
+     "limit_same_rate": 0.05798266710920919,
+     "limit_varying_rate": 0.060193431000380666,
+     "limit": 0.060193431000380666
+    },
+    "onshore": {
+     "alarms": 8,
+     "sensitive_turbine_years": 81.20366237141515,
+     "point_value": 0.09851772403329576,
+     "limit_same_rate": 0.17775860464487522,
+     "limit_varying_rate": 0.19454238803731297,
+     "limit": 0.19454238803731297
+    },
+    "Hill": {
+     "alarms": 3,
+     "sensitive_turbine_years": 37.65489192433212,
+     "point_value": 0.07967092313074567,
+     "limit_same_rate": 0.20591365773971085,
+     "limit_varying_rate": 0.2336744508752928,
+     "limit": 0.2336744508752928
+    },
+    "Pen": {
+     "alarms": 3,
+     "sensitive_turbine_years": 26.154252100506874,
+     "point_value": 0.11470410197437302,
+     "limit_same_rate": 0.2964587363514195,
+     "limit_varying_rate": 0.3600144957974854,
+     "limit": 0.3600144957974854
+    },
+    "Kel": {
+     "alarms": 2,
+     "sensitive_turbine_years": 17.394518346576177,
+     "point_value": 0.1149787513601184,
+     "limit_same_rate": 0.3619412447319193,
+     "limit_varying_rate": 0.5421195365644361,
+     "limit": 0.5421195365644361
+    },
+    "Ama": {
+     "alarms": 1,
+     "sensitive_turbine_years": 189.656875874178,
+     "point_value": 0.005272679914138305,
+     "limit_same_rate": 0.025012879161511375,
+     "limit_varying_rate": 0.025862402380016428,
+     "limit": 0.025862402380016428
+    }
+   },
+   "lasting_to_end_of_record": {
+    "found_share": {
+     "Hill": 0.7554302422723472,
+     "Pen": 0.7950140668959046,
+     "Kel": 0.8226100844170656,
+     "Ama": 0.8707450693937182
+    },
+    "limits": {
+     "all": {
+      "alarms": 9,
+      "sensitive_turbine_years": 274.8216925076136,
+      "point_value": 0.03274850656030607,
+      "limit_same_rate": 0.05714693144785275,
+      "limit_varying_rate": 0.05928805588654607,
+      "limit": 0.05928805588654607
+     },
+     "onshore": {
+      "alarms": 8,
+      "sensitive_turbine_years": 84.67831245226111,
+      "point_value": 0.0944751940410969,
+      "limit_same_rate": 0.1704645415948045,
+      "limit_varying_rate": 0.18584505016468547,
+      "limit": 0.18584505016468547
+     },
+     "Hill": {
+      "alarms": 3,
+      "sensitive_turbine_years": 38.46307373349598,
+      "point_value": 0.07799688659274824,
+      "limit_same_rate": 0.20158702296276365,
+      "limit_varying_rate": 0.2278526230532315,
+      "limit": 0.2278526230532315
+     },
+     "Pen": {
+      "alarms": 3,
+      "sensitive_turbine_years": 27.044847186263105,
+      "point_value": 0.11092686083002867,
+      "limit_same_rate": 0.2866962595326123,
+      "limit_varying_rate": 0.3444326269959274,
+      "limit": 0.3444326269959274
+     },
+     "Kel": {
+      "alarms": 2,
+      "sensitive_turbine_years": 19.170391532502038,
+      "point_value": 0.10432755098450347,
+      "limit_same_rate": 0.3284123650368808,
+      "limit_varying_rate": 0.47667435383772716,
+      "limit": 0.47667435383772716
+     },
+     "Ama": {
+      "alarms": 1,
+      "sensitive_turbine_years": 190.1433800553523,
+      "point_value": 0.00525918914299773,
+      "limit_same_rate": 0.02494888077097188,
+      "limit_varying_rate": 0.025794695466925824,
+      "limit": 0.025794695466925824
+     }
+    }
+   },
+   "sensitivity": {
+    "all": {
+     "uncertain_detection": 0.060509144651542855,
+     "one_alarm_per_turbine": 0.06093405243823322,
+     "missed_declines_approximation": {
+      "first_below_5_percent": 0.06090412632451988,
+      "above_5_percent_again": 6.294345006535768
+     }
+    },
+    "onshore": {
+     "uncertain_detection": 0.19745520357087318,
+     "one_alarm_per_turbine": 0.2248351514044375,
+     "missed_declines_approximation": {
+      "first_below_5_percent": 0.20606170763291962,
+      "above_5_percent_again": 3.470852636383891
+     }
+    }
+   },
+   "found_share_pooled": {
+    "all": 0.8293177267325449,
+    "onshore": 0.7502333349707712
+   }
+  }
+ },
+ "window_alarm_min": 0.6455026455026455,
+ "window_alarm_max": 0.8968253968253969,
+ "found_min": 0.5752923976608186,
+ "found_max": 0.7044388871522348,
+ "never_found_total": 9,
+ "never_found_onshore": 2,
+ "offshore_weight": 0.6795072925603626,
+ "found_share_does_not_fall_with_size": true,
+ "slow": {
+  "newest_pair": {
+   "turbines": 101,
+   "turbines_onshore": 41,
+   "turbines_with_alarm": 4,
+   "turbines_with_alarm_onshore": 1,
+   "names": [
+    "Ama G006",
+    "Ama G022",
+    "Ama G039",
+    "Hill T16"
+   ],
+   "rates": {
+    "0.5%": {
+     "watched": 46,
+     "watched_onshore": 14,
+     "two_step_limit": {
+      "all": null,
+      "onshore": null
+     }
+    },
+    "1%": {
+     "watched": 87,
+     "watched_onshore": 31,
+     "two_step_limit": {
+      "all": 0.13201134571098883,
+      "onshore": null
+     }
+    },
+    "1.6%": {
+     "watched": 94,
+     "watched_onshore": 36,
+     "two_step_limit": {
+      "all": 0.11643769206635489,
+      "onshore": 0.19003544869616684
+     }
+    }
+   }
+  },
+  "oldest_pair": {
+   "turbines": 101,
+   "turbines_onshore": 41,
+   "turbines_with_alarm": 7,
+   "turbines_with_alarm_onshore": 4,
+   "names": [
+    "Ama G010",
+    "Ama G012",
+    "Ama G035",
+    "Hill T16",
+    "Kel T01",
+    "Pen T08",
+    "Pen T10"
+   ],
+   "rates": {
+    "0.5%": {
+     "watched": 61,
+     "watched_onshore": 23,
+     "two_step_limit": {
+      "all": null,
+      "onshore": null
+     }
+    },
+    "1%": {
+     "watched": 91,
+     "watched_onshore": 32,
+     "two_step_limit": {
+      "all": 0.1744920491265068,
+      "onshore": null
+     }
+    },
+    "1.6%": {
+     "watched": 99,
+     "watched_onshore": 40,
+     "two_step_limit": {
+      "all": 0.1498857587651517,
+      "onshore": 0.28174041813157874
+     }
+    }
+   }
+  },
+  "two_years_newest_pair": {
+   "turbines": 101,
+   "turbines_onshore": 41,
+   "turbines_with_alarm": 5,
+   "turbines_with_alarm_onshore": 1,
+   "names": [
+    "Ama G006",
+    "Ama G022",
+    "Ama G023",
+    "Ama G052",
+    "Hill T16"
+   ],
+   "rates": {
+    "0.5%": {
+     "watched": 30,
+     "watched_onshore": 12,
+     "two_step_limit": {
+      "all": null,
+      "onshore": null
+     }
+    },
+    "1%": {
+     "watched": 75,
+     "watched_onshore": 25,
+     "two_step_limit": {
+      "all": 0.20057882868318155,
+      "onshore": null
+     }
+    },
+    "1.6%": {
+     "watched": 93,
+     "watched_onshore": 35,
+     "two_step_limit": {
+      "all": 0.13522969446040986,
+      "onshore": 0.20273982619923026
+     }
+    }
+   }
+  }
+ },
+ "brute_force": {
+  "cases": 248,
+  "same": 248,
+  "found_only_by_brute_force": 0,
+  "found_only_by_the_rule": 0
+ },
+ "as_planned": {
+  "main": {
+   "all": 0.07101126762334184,
+   "onshore": 0.1901032984509084
+  },
+  "sudden": {
+   "sizes": {
+    "2%": {
+     "found_share": {
+      "Hill": 0.4081035923141187,
+      "Pen": 0.6784932791497342,
+      "Kel": 0.7357973990417523,
+      "Ama": 0.29371804236669097
+     },
+     "all": {
+      "alarms": 9,
+      "sensitive_turbine_years": 123.35809132687977,
+      "point_value": 0.07295832728273494,
+      "limit_same_rate": 0.12731403553009815,
+      "limit_varying_rate": 0.13352524539601102,
+      "limit": 0.13352524539601102
+     },
+     "all_if_alone": {
+      "alarms": 9,
+      "sensitive_turbine_years": 128.88158795345652,
+      "point_value": 0.06983154182776055,
+      "limit_same_rate": 0.12185771972166533,
+      "limit_varying_rate": 0.12780273487901406,
+      "limit": 0.12780273487901406
+     },
+     "by_farm": {
+      "Hill": {
+       "alarms": 3,
+       "sensitive_turbine_years": 20.481939962843448,
+       "point_value": 0.14647050061870792,
+       "limit_same_rate": 0.3785606510906064,
+       "limit_varying_rate": 0.4394357085854294,
+       "limit": 0.4394357085854294
+      },
+      "Pen": {
+       "alarms": 3,
+       "sensitive_turbine_years": 22.751305368143143,
+       "point_value": 0.13186056586452674,
+       "limit_same_rate": 0.340800512430797,
+       "limit_varying_rate": 0.41003753649521824,
+       "limit": 0.41003753649521824
+      },
+      "Kel": {
+       "alarms": 2,
+       "sensitive_turbine_years": 16.90231739513053,
+       "point_value": 0.11832696980215207,
+       "limit_same_rate": 0.3724810908879142,
+       "limit_varying_rate": 0.5360754742118802,
+       "limit": 0.5360754742118802
+      },
+      "Ama": {
+       "alarms": 1,
+       "sensitive_turbine_years": 63.22252860076268,
+       "point_value": 0.01581714654778829,
+       "limit_same_rate": 0.07503440029023689,
+       "limit_varying_rate": 0.07878109418864411,
+       "limit": 0.07878109418864411
+      }
+     },
+     "without_farm": {
+      "Hill": {
+       "alarms": 6,
+       "sensitive_turbine_years": 102.87615136403637,
+       "point_value": 0.05832255503774114,
+       "limit_same_rate": 0.11511312870283147,
+       "limit_varying_rate": 0.12133543530116508,
+       "limit": 0.12133543530116508
+      },
+      "Pen": {
+       "alarms": 6,
+       "sensitive_turbine_years": 100.60678595873667,
+       "point_value": 0.05963812423608153,
+       "limit_same_rate": 0.11770971052864551,
+       "limit_varying_rate": 0.12386814759416456,
+       "limit": 0.12386814759416456
+      },
+      "Kel": {
+       "alarms": 7,
+       "sensitive_turbine_years": 106.45577393174928,
+       "point_value": 0.06575500549634655,
+       "limit_same_rate": 0.1235077564779306,
+       "limit_varying_rate": 0.1293189563952026,
+       "limit": 0.1293189563952026
+      },
+      "Ama": {
+       "alarms": 8,
+       "sensitive_turbine_years": 60.13556272611711,
+       "point_value": 0.13303276193548563,
+       "limit_same_rate": 0.24003516489797963,
+       "limit_varying_rate": 0.2651425313486883,
+       "limit": 0.2651425313486883
+      }
+     }
+    },
+    "3%": {
+     "found_share": {
+      "Hill": 0.6721491228070177,
+      "Pen": 0.8496405126602061,
+      "Kel": 0.892083048140543,
+      "Ama": 0.6838690041392742
+     },
+     "all": {
+      "alarms": 9,
+      "sensitive_turbine_years": 229.91868583162224,
+      "point_value": 0.039144273843801564,
+      "limit_same_rate": 0.06830769915593968,
+      "limit_varying_rate": 0.07101126762334184,
+      "limit": 0.07101126762334184
+     },
+     "all_if_alone": {
+      "alarms": 9,
+      "sensitive_turbine_years": 240.21355236139627,
+      "point_value": 0.03746666210763866,
+      "limit_same_rate": 0.06538022633497087,
+      "limit_varying_rate": 0.06796792758233658,
+      "limit": 0.06796792758233658
+     },
+     "by_farm": {
+      "Hill": {
+       "alarms": 3,
+       "sensitive_turbine_years": 33.73388090349076,
+       "point_value": 0.08893136276204622,
+       "limit_same_rate": 0.22984774713929768,
+       "limit_varying_rate": 0.2600784896271169,
+       "limit": 0.2600784896271169
+      },
+      "Pen": {
+       "alarms": 3,
+       "sensitive_turbine_years": 28.49023173951304,
+       "point_value": 0.1052992487891668,
+       "limit_same_rate": 0.2721514025868451,
+       "limit_varying_rate": 0.32229802208968866,
+       "limit": 0.32229802208968866
+      },
+      "Kel": {
+       "alarms": 2,
+       "sensitive_turbine_years": 20.49242202014275,
+       "point_value": 0.09759705309768298,
+       "limit_same_rate": 0.30722545220294717,
+       "limit_varying_rate": 0.43928058555355,
+       "limit": 0.43928058555355
+      },
+      "Ama": {
+       "alarms": 1,
+       "sensitive_turbine_years": 147.20215116847567,
+       "point_value": 0.006793378982997884,
+       "limit_same_rate": 0.03222686951742392,
+       "limit_varying_rate": 0.033459786642597335,
+       "limit": 0.033459786642597335
+      }
+     },
+     "without_farm": {
+      "Hill": {
+       "alarms": 6,
+       "sensitive_turbine_years": 196.1848049281314,
+       "point_value": 0.03058340834397438,
+       "limit_same_rate": 0.06036347033481277,
+       "limit_varying_rate": 0.06296428408488187,
+       "limit": 0.06296428408488187
+      },
+      "Pen": {
+       "alarms": 6,
+       "sensitive_turbine_years": 201.42845409210912,
+       "point_value": 0.029787251394265888,
+       "limit_same_rate": 0.058792069401500766,
+       "limit_varying_rate": 0.06119916673302282,
+       "limit": 0.06119916673302282
+      },
+      "Kel": {
+       "alarms": 7,
+       "sensitive_turbine_years": 209.42626381147943,
+       "point_value": 0.03342465205940567,
+       "limit_same_rate": 0.06278158986910898,
+       "limit_varying_rate": 0.06522611599733759,
+       "limit": 0.06522611599733759
+      },
+      "Ama": {
+       "alarms": 8,
+       "sensitive_turbine_years": 82.71653466314655,
+       "point_value": 0.09671585049566049,
+       "limit_same_rate": 0.1745074279765194,
+       "limit_varying_rate": 0.1901032984509084,
+       "limit": 0.1901032984509084
+      }
+     }
+    },
+    "5%": {
+     "found_share": {
+      "Hill": 0.8364139515455307,
+      "Pen": 0.9282588308846514,
+      "Kel": 0.9649783253479353,
+      "Ama": 0.8785366447528609
+     },
+     "all": {
+      "alarms": 9,
+      "sensitive_turbine_years": 284.3755940158407,
+      "point_value": 0.031648285539928114,
+      "limit_same_rate": 0.05522701931038649,
+      "limit_varying_rate": 0.057223436534938346,
+      "limit": 0.057223436534938346
+     },
+     "all_if_alone": {
+      "alarms": 9,
+      "sensitive_turbine_years": 297.1088295687886,
+      "point_value": 0.030291930445359785,
+      "limit_same_rate": 0.0528601470542271,
+      "limit_varying_rate": 0.054771003540583826,
+      "limit": 0.054771003540583826
+     },
+     "by_farm": {
+      "Hill": {
+       "alarms": 3,
+       "sensitive_turbine_years": 41.97801896939472,
+       "point_value": 0.07146597370846004,
+       "limit_same_rate": 0.1847075378565566,
+       "limit_varying_rate": 0.2070684006717692,
+       "limit": 0.2070684006717692
+      },
+      "Pen": {
+       "alarms": 3,
+       "sensitive_turbine_years": 31.12646915028844,
+       "point_value": 0.09638099283009104,
+       "limit_same_rate": 0.2491017047418909,
+       "limit_varying_rate": 0.29446720653672886,
+       "limit": 0.29446720653672886
+      },
+      "Kel": {
+       "alarms": 2,
+       "sensitive_turbine_years": 22.166930673706844,
+       "point_value": 0.09022448932780246,
+       "limit_same_rate": 0.28401738222331796,
+       "limit_varying_rate": 0.40551065173821704,
+       "limit": 0.40551065173821704
+      },
+      "Ama": {
+       "alarms": 1,
+       "sensitive_turbine_years": 189.1041752224505,
+       "point_value": 0.0052880905396385965,
+       "limit_same_rate": 0.025085985081028418,
+       "limit_varying_rate": 0.025933779214919704,
+       "limit": 0.025933779214919704
+      }
+     },
+     "without_farm": {
+      "Hill": {
+       "alarms": 6,
+       "sensitive_turbine_years": 242.39757504644587,
+       "point_value": 0.024752722872125838,
+       "limit_same_rate": 0.04885525628773788,
+       "limit_varying_rate": 0.050776871063822435,
+       "limit": 0.050776871063822435
+      },
+      "Pen": {
+       "alarms": 6,
+       "sensitive_turbine_years": 253.2491248655522,
+       "point_value": 0.023692085819389697,
+       "limit_same_rate": 0.04676184235071816,
+       "limit_varying_rate": 0.04848080516053499,
+       "limit": 0.04848080516053499
+      },
+      "Kel": {
+       "alarms": 7,
+       "sensitive_turbine_years": 262.2086633421338,
+       "point_value": 0.026696295655442535,
+       "limit_same_rate": 0.050143704768733234,
+       "limit_varying_rate": 0.05192039123117668,
+       "limit": 0.05192039123117668
+      },
+      "Ama": {
+       "alarms": 8,
+       "sensitive_turbine_years": 95.27141879339,
+       "point_value": 0.08397061890459687,
+       "limit_same_rate": 0.1515108087820122,
+       "limit_varying_rate": 0.16430035092008882,
+       "limit": 0.16430035092008882
+      }
+     }
+    }
+   }
+  },
+  "blinded": {
+   "declines": 102,
+   "found": 67,
+   "expected": 72.57685478211776,
+   "difference": -0.05467504688350749,
+   "passed": true,
+   "found_if_alone": 70,
+   "ratio": 0.9571428571428572,
+   "path_check": [
+    477,
+    9.8879238130678e-17
+   ],
+   "new_alarms_without_decline": 1,
+   "windows_without_decline": 3720,
+   "alarms_gone": 5
+  },
+  "slow": {
+   "main_limit": 0.1396285935972485,
+   "newest_pair": {
+    "turbines": {
+     "Hill": 21,
+     "Pen": 14,
+     "Kel": 6,
+     "Ama": 60
+    },
+    "turbines_with_alarm": {
+     "Hill": 1,
+     "Pen": 0,
+     "Kel": 0,
+     "Ama": 3
+    },
+    "names": [
+     "Ama G006",
+     "Ama G022",
+     "Ama G039",
+     "Hill T16"
+    ],
+    "rates": {
+     "0.5%": {
+      "watched": {
+       "Hill": 4,
+       "Pen": 9,
+       "Kel": 1,
+       "Ama": 32
+      },
+      "alarms": 4,
+      "watched_total": 46,
+      "limit": 0.18804182938649258,
+      "limit_by_farm": {
+       "Hill": 0.7513953742698181,
+       "Pen": 0.28312883556311347,
+       "Kel": 0.95,
+       "Ama": 0.2248161085892257
+      },
+      "limit_without_farm": {
+       "Hill": 0.1743915478447116,
+       "Pen": 0.23054285080233342,
+       "Kel": 0.1919763170116425,
+       "Ama": 0.29673423894887463
+      }
+     },
+     "1%": {
+      "watched": {
+       "Hill": 14,
+       "Pen": 14,
+       "Kel": 3,
+       "Ama": 56
+      },
+      "alarms": 4,
+      "watched_total": 87,
+      "limit": 0.1021265303948245,
+      "limit_by_farm": {
+       "Hill": 0.29673423894887463,
+       "Pen": 0.19263617565013527,
+       "Kel": 0.6315968501359612,
+       "Ama": 0.13267832130213114
+      },
+      "limit_without_farm": {
+       "Hill": 0.10280009374571553,
+       "Pen": 0.12101499810942579,
+       "Kel": 0.10566086787940068,
+       "Ama": 0.14409039131834475
+      }
+     },
+     "1.6%": {
+      "watched": {
+       "Hill": 16,
+       "Pen": 14,
+       "Kel": 6,
+       "Ama": 58
+      },
+      "alarms": 4,
+      "watched_total": 94,
+      "limit": 0.09473220589715128,
+      "limit_by_farm": {
+       "Hill": 0.2639573972885685,
+       "Pen": 0.19263617565013527,
+       "Kel": 0.39303776899708265,
+       "Ama": 0.12829258326837578
+      },
+      "limit_without_farm": {
+       "Hill": 0.09641275320690612,
+       "Pen": 0.11077195194253932,
+       "Kel": 0.10100034887264545,
+       "Ama": 0.12511620483905223
+      }
+     }
+    }
+   },
+   "oldest_pair": {
+    "turbines": {
+     "Hill": 21,
+     "Pen": 14,
+     "Kel": 6,
+     "Ama": 60
+    },
+    "turbines_with_alarm": {
+     "Hill": 1,
+     "Pen": 2,
+     "Kel": 1,
+     "Ama": 3
+    },
+    "names": [
+     "Ama G010",
+     "Ama G012",
+     "Ama G035",
+     "Hill T16",
+     "Kel T01",
+     "Pen T08",
+     "Pen T10"
+    ],
+    "rates": {
+     "0.5%": {
+      "watched": {
+       "Hill": 4,
+       "Pen": 13,
+       "Kel": 6,
+       "Ama": 38
+      },
+      "alarms": 7,
+      "watched_total": 61,
+      "limit": 0.2047597741868332,
+      "limit_by_farm": {
+       "Hill": 0.7513953742698181,
+       "Pen": 0.41009860483381616,
+       "Kel": 0.5818034092520259,
+       "Ama": 0.19158811127255088
+      },
+      "limit_without_farm": {
+       "Hill": 0.19722251980693628,
+       "Pen": 0.20662878273939497,
+       "Kel": 0.20400104369637223,
+       "Ama": 0.3549324062193884
+      }
+     },
+     "1%": {
+      "watched": {
+       "Hill": 12,
+       "Pen": 14,
+       "Kel": 6,
+       "Ama": 59
+      },
+      "alarms": 7,
+      "watched_total": 91,
+      "limit": 0.1396285935972485,
+      "limit_by_farm": {
+       "Hill": 0.3386806684340324,
+       "Pen": 0.38538968236388205,
+       "Kel": 0.5818034092520259,
+       "Ama": 0.12620655673085027
+      },
+      "limit_without_farm": {
+       "Hill": 0.1444023114686321,
+       "Pen": 0.13169081380913944,
+       "Kel": 0.13456770158430154,
+       "Ama": 0.2635965976097443
+      }
+     },
+     "1.6%": {
+      "watched": {
+       "Hill": 20,
+       "Pen": 14,
+       "Kel": 6,
+       "Ama": 59
+      },
+      "alarms": 7,
+      "watched_total": 99,
+      "limit": 0.12870460304827241,
+      "limit_by_farm": {
+       "Hill": 0.2161061642068473,
+       "Pen": 0.38538968236388205,
+       "Kel": 0.5818034092520259,
+       "Ama": 0.12620655673085027
+      },
+      "limit_without_farm": {
+       "Hill": 0.1444023114686321,
+       "Pen": 0.11970578670437897,
+       "Kel": 0.12336348491494382,
+       "Ama": 0.21439763851614463
+      }
+     }
+    }
+   },
+   "two_years_newest_pair": {
+    "turbines": {
+     "Hill": 21,
+     "Pen": 14,
+     "Kel": 6,
+     "Ama": 60
+    },
+    "turbines_with_alarm": {
+     "Hill": 1,
+     "Pen": 0,
+     "Kel": 0,
+     "Ama": 4
+    },
+    "names": [
+     "Ama G006",
+     "Ama G022",
+     "Ama G023",
+     "Ama G052",
+     "Hill T16"
+    ],
+    "rates": {
+     "0.5%": {
+      "watched": {
+       "Hill": 6,
+       "Pen": 6,
+       "Kel": 0,
+       "Ama": 18
+      },
+      "alarms": 5,
+      "watched_total": 30,
+      "limit": 0.31897118194731505,
+      "limit_by_farm": {
+       "Hill": 0.5818034092520259,
+       "Pen": 0.39303776899708265,
+       "Kel": null,
+       "Ama": 0.43888275821136097
+      },
+      "limit_without_farm": {
+       "Hill": 0.34180734940411633,
+       "Pen": 0.38913934735989825,
+       "Kel": 0.31897118194731505,
+       "Ama": 0.3386806684340324
+      }
+     },
+     "1%": {
+      "watched": {
+       "Hill": 10,
+       "Pen": 11,
+       "Kel": 4,
+       "Ama": 50
+      },
+      "alarms": 5,
+      "watched_total": 75,
+      "limit": 0.1350712476892609,
+      "limit_by_farm": {
+       "Hill": 0.39416330243650466,
+       "Pen": 0.2384041903808526,
+       "Kel": 0.527129195498412,
+       "Ama": 0.1737911581641935
+      },
+      "limit_without_farm": {
+       "Hill": 0.1353119711320861,
+       "Pen": 0.1572701275071222,
+       "Kel": 0.14238023801444452,
+       "Ama": 0.176120710604518
+      }
+     },
+     "1.6%": {
+      "watched": {
+       "Hill": 16,
+       "Pen": 14,
+       "Kel": 5,
+       "Ama": 58
+      },
+      "alarms": 5,
+      "watched_total": 93,
+      "limit": 0.10971880516844829,
+      "limit_by_farm": {
+       "Hill": 0.2639573972885685,
+       "Pen": 0.19263617565013527,
+       "Kel": 0.450719728346941,
+       "Ama": 0.15090779856110442
+      },
+      "limit_without_farm": {
+       "Hill": 0.11494169623771958,
+       "Pen": 0.12847528379542036,
+       "Kel": 0.11575480943633486,
+       "Ama": 0.12850103634130067
+      }
+     }
+    }
+   }
+  }
+ }
+}
