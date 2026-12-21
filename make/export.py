@@ -58,7 +58,13 @@ def agree(name, a, b):
 
 
 def main():
-    raw, key, ans = sys.argv[1:]
+    try:
+        run(*sys.argv[1:])
+    finally:                                                            # nothing unchecked stays next to the published files
+        shutil.rmtree(OUT, ignore_errors=True)
+
+
+def run(raw, key, ans):
     top = os.path.join(raw, "段階74")
     rd = lambda f: pd.read_csv(f if os.path.sep in f else os.path.join(top, f), dtype={"x": str, "日": str})
     base, when = rows(os.path.join(top, "元.csv")), rows(os.path.join(top, "いつ.csv"))
@@ -132,7 +138,9 @@ def main():
                          "rates": {r: {"watched": w["watched_total"], "watched_onshore": on(w["watched"]), "two_step_limit": {PLACES[p[:-len("［直した・前］")]]: q[0] for p, q in F["ゆっくりした低下（参考値）"][n]["年 " + r].items()}} for r, w in v["rates"].items()}}
     R = rows(os.path.join(top, "直し_総当たり.csv"))
     G = json.load(open(os.path.join(top, "直し_総当たり.json"), encoding="utf-8"))
-    if not (G["例"] == len(R) > 0 and G["同じ"] == G["例"] and G["照らした窓"] > 0 and G["窓のずれの違い"] == 0):
+    normal = [r for r in R if r["種類"] in ("続く", "戻る")]
+    ring = sum(r["元から鳴る"] == "1" for r in normal)
+    if not (G["例"] == len(R) > 0 and G["同じ"] == G["例"] and G["照らした窓"] > 0 and G["窓のずれの違い"] == 0 and ring <= G["集まりと数まで比べた例"] <= len(normal)):
         raise SystemExit(f"stop: the brute-force check is incomplete or disagrees {G}")
     S["brute_force"] = {"windows": G["照らした窓"], "cases_with_all_windows": G["集まりと数まで比べた例"], "cases": len(R), "same": sum(r["総当たり"] == r["222"] for r in R), "found_only_by_brute_force": sum((r["総当たり"], r["222"]) == ("1", "0") for r in R), "found_only_by_the_rule": sum((r["総当たり"], r["222"]) == ("0", "1") for r in R)}
     S["as_planned"] = {"main": {PLACES[p]: v for p, v in F["先に決めた数（直す前）"].items()},
@@ -264,6 +272,8 @@ def check(S, watched, F):
                     if left(.5) <= .025:
                         raise SystemExit(f"stop: two-step limit {name}{g} {rate} should have a value")
                 else:                                                           # q must be the largest value that cannot be rejected, and 0.5 must be rejected
+                    if not (math.isfinite(q) and 0 <= q <= .5):
+                        raise SystemExit(f"stop: two-step limit {name}{g} {rate} outside [0, 0.5]")
                     agree(f"two-step limit {name}{g} {rate}", left(q), .025)
                     if not all(left(v) <= .025 + 1e-12 for v in [q + (.5 - q) * j / 2000 for j in range(1, 2001)]):
                         raise SystemExit(f"stop: two-step limit {name}{g} {rate} is not the largest value left")

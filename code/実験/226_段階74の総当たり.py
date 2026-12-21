@@ -76,7 +76,7 @@ def count(site, marks):
 
 def main():
     raw, top, out = sys.argv[1:]
-    if os.path.exists(out):
+    if os.path.exists(out) or os.path.exists(os.path.splitext(out)[0] + ".json"):
         sys.exit("止める：出力が既にある")
     os.environ["OMP_NUM_THREADS"] = "1"
     Z = load("m222", "222_段階74の直し.py")
@@ -103,6 +103,9 @@ def main():
     hide = [(raw, events[n]["site"], events[n]["i"], events[n]["日"], .03, "無し", [(v["i"], v["日"]) for j, v in enumerate(events) if j != n and (v["組"], v["site"]) == (events[n]["組"], events[n]["site"])]) for n in few]
     alone = [(raw, events[n]["site"], events[n]["i"], events[n]["日"], .03, "続く", None) for n in few]
     R = many(jobs + hide + alone)
+    for (_, s, *_), e in zip(jobs + hide + alone, R):                      # どの例も、判定する窓の全部に値がある（値なしを警報なしと取り違えない）
+        if set(e) != set(Z.A.windows(s)) or not all(np.isfinite(v) for v in e.values()):
+            raise SystemExit(f"止める：総当たりの窓が足りないか、値の無い窓がある {s}")
     rows, bad, full, windows = [], [], 0, 0
     base = {(s, i, x): e for s, i, x, e in B[["site", "i", "x", "e"]].itertuples(index=False)}
     table = lambda T_, c, key: {g: dict(zip(v["x"], v[c])) for g, v in T_.groupby(key)}
@@ -131,7 +134,7 @@ def main():
         if set(th) == set(e):                                               # 222 が全部の窓の値を持つ時は、集まりと数も比べる
             full += 1
             a, b = {x for x, v in e.items() if v < t}, {x for x, v in th.items() if v < t}
-            if a != b or count(s, a) != count(s, b):
+            if a != b or count(s, a) != Z.C.merge([(i, x) for x in a]) or count(s, ring0[s, i]) != Z.C.merge([(i, x) for x in ring0[s, i]]):     # まとめた数は、222 が使う merge と、この中の count を比べる
                 bad.append({"種類": k, "発電所": s, "風車": i, "日": d, "低下": drop, "鳴った窓": sorted(a ^ b), "まとめた数": [count(s, a), count(s, b)]})
         brute, mine = count(s, {x for x, v in e.items() if v < t}) > count(s, ring0[s, i]), bool(F[k][s, i, d, drop])
         rows.append({"種類": k, "発電所": s, "風車": i, "日": d, "低下": drop, "元から鳴る": int(bool(ring0[s, i])), "総当たり": int(brute), "222": int(mine)})
@@ -160,7 +163,7 @@ def main():
         for b in bad[:20]:
             print("違う", b)
         raise SystemExit(f"止める：総当たりと違う {len(bad)}（表は書かない）")
-    json.dump({"例": len(rows), "同じ": len(rows), "照らした窓": windows, "窓のずれの違い": 0, "集まりと数まで比べた例": full}, open(out[:-4] + ".json", "w", encoding="utf-8"), ensure_ascii=False)
+    json.dump({"例": len(rows), "同じ": len(rows), "照らした窓": windows, "窓のずれの違い": 0, "集まりと数まで比べた例": full}, open(os.path.splitext(out)[0] + ".json", "w", encoding="utf-8"), ensure_ascii=False)
     with open(out, "w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, rows[0])
         w.writeheader()

@@ -100,13 +100,13 @@ For example, 336.4 watched turbine-years × the share found × 0.971 gives 216.9
 
 **Under other conditions**
 
-| | Main | Decline lasts to the end of the record | Detection rates and factor resampled (sensitivity analysis) | However many declines a turbine has, only one alarm | Counting rule fixed before the calculation (not corrected) |
+| | Main | Decline lasts to the end of the record | Detection rates and factor resampled (sensitivity analysis) | However many declines a turbine has, only one alarm (\*) | Counting rule fixed before the calculation (not corrected) |
 |---|---|---|---|---|---|
 | Three onshore farms | 0.23 | 0.21 | 0.23 | 0.27 | 0.19 |
-| Four farms, weighted average | 0.075 | 0.074 | 0.076 | 0.077 | 0.071 |
+| Four farms | 0.075 | 0.074 | 0.076 | 0.077 | 0.071 |
 
-- *Only one alarm*: the detection rate of each decline stays as measured, but all detected declines of a turbine merge into one alarm. The limit is then calculated from the number of turbines with an alarm, assuming a rate common to all turbines or rates drawn independently from an exponential distribution. Unlike the main limit, it does not bound the weighted average of arbitrary fixed rates: if declines concentrate on a few turbines, each of them still gives at most one alarm. The case in which overlapping declines change the detection rate itself was not calculated.
-- The last column uses the original counting rule. It counted detections that merely extended an existing alarm, let the injected declines go on without an end, and, once they ended, would have overlooked that they can hide an existing alarm. All of this was corrected after the results were known; the first two corrections loosened the limit, the later ones left it unchanged or changed it as shown in section 7.
+- (\*) *Only one alarm*: the detection rate of each decline stays as measured, but all detected declines of a turbine merge into one alarm. The limit is then calculated from the number of turbines with an alarm, assuming a rate common to all turbines or rates drawn independently from an exponential distribution. Unlike the main limit, it does not bound the weighted average of arbitrary fixed rates: if declines concentrate on a few turbines, each of them still gives at most one alarm. The case in which overlapping declines change the detection rate itself was not calculated.
+- The last column uses the original counting rule. It counted detections that merely extended an existing alarm, let the injected declines go on without an end, and, once they ended, would have overlooked that they can hide an existing alarm. All of this was corrected after the results were known; the first two corrections loosened the limit; the third and fourth left the limits, the factor and the pass of the blinded test unchanged.
 - A real decline that was missed lowers the record into which we inject, which may make an injected decline easier to find for a while. If the 12 months after a missed decline are treated as not watched, an approximate formula first falls below 5 % at 0.25 (onshore) and 0.078 (four farms). The formula loses its meaning at rates of several declines per year, so these are indications, not limits.
 
 | Size of the decline (365 days) | Limit, three onshore farms | Limit, weighted average of four farms |
