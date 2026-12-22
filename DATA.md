@@ -15,6 +15,20 @@ The publishers of the first three state that their data are provided as is. The 
 
 **Changes made to the data:** rows outside normal operation were dropped (stops, curtailment, icing days at the onshore farms, rows with an alarm at the offshore farm, frozen records, missing values, the empty repetitions of timestamps in the Kelmarsh files of 2023 and 2024); six- and twelve-month sums of actual and expected energy were formed; artificial declines were injected. Nothing in `results/` is a measurement published by the data owners, and none of them has endorsed this analysis.
 
+**Section 4.7, the control test at Hill of Towie:** the files were downloaded from version 2.2.0 (2026-12-09, https://doi.org/10.5281/zenodo.25017004). Its measurement files have the same checksums as those of version 2.0.0. The turbine pairs, offsets and excluded periods were read from four configuration files of the owner's analysis code (BSD-3-Clause), identical to those in commit [8ae7b293cb](https://github.com/resgroup/hill-of-towie-open-source-analysis/tree/8ae7b293cb/scripts/wfc_analysis_2026) of 2026-12-16: `wind_up_config/HOT_dynamic_yaw.yaml`, `wind_up_config/exclusion_periods/HOT_DY.yaml`, `wind_up_config/northing_corrections/HOT_DY_Design_northing.yaml` and `controller_config/wake-steering-lookup.csv`.
+
+**Section 4.8 (added later)** reports aggregate results for six additional wind farms. Neither the original measurements nor the calculation tables behind it are distributed with this repository.
+
+| Data set | Licence stated by the publisher | Reference |
+|---|---|---|
+| SDWPF (Zhou, J.) | none stated on the data page; the accompanying article (Zhou, J. et al.) is CC BY 4.0 | https://doi.org/10.6084/m9.figshare.24798654.v2, https://doi.org/10.1038/s41597-024-03427-5 |
+| Nørrekær Enge II (Hansen, K. S.; Vasiljevic, N.; Sørensen, S. A.) | CC BY 4.0 on the page, [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) inside the file | https://doi.org/10.11583/DTU.19076756.v1 |
+| Pedra do Sal and Beberibe (Passos, J.; Sakagami, Y.; Santos, P.; Haas, R.; Taves, F.) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | https://doi.org/10.5281/zenodo.1475197 (version 1.0.0, 2017-07-01) |
+| SMARTEOLE Wind Farm Control open dataset (Duc, T.; Simley, E.) | [Etalab 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/) | https://doi.org/10.5281/zenodo.7342466 (version 1.0, 2022-11-24) |
+| Turbine Upgrade Dataset, vortex generator pair (Ding, Y.) | CC BY 4.0 | https://doi.org/10.5281/zenodo.5516556 (2021-09-19) |
+
+For the Danish data we followed the more restrictive terms stated in the file. For SDWPF we could not establish a data licence from the distribution page; the licence of the article applies to the article. We report only aggregate results with attribution and do not redistribute the measurements. The CC BY 4.0 licence of this repository covers only material for which the author holds the rights.
+
 ## Tables in `results/`
 | File | One row is | Used in |
 |---|---|---|
