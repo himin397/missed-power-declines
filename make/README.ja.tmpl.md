@@ -205,6 +205,7 @@ p は片側で、いくつも比べたことの補正はしていません。気
 - 分析の手順と閾値は、陸上の 3 か所の成績を見ながら決めたものです。警報の数も、上限を計算する前に知っていました。まだ見ていなかったのは、低下が途中から始まる時の検出率です。数え方は、結果を見た後に直しています（7 節）。
 - 警報が本物だったか、誤報だったかは分かりません。
 - 洋上の 1 か所には、出力が定格の 85% より低い時だけ働く、行を外す条件があります。入れた低下のために新しくこの条件に当たるようになった行も、外さずに残しました（条件を当て直していません）。
+- 3.1 節の手順を、2 節の 4 か所の外の発電所へ、変えずに当てたことはまだありません（4.8 節で当てたのは、短くした別の手順です）。必要な 42 か月の記録がありそうな、使っていない公開データを 1 つ見つけました（カナダの 5 基 [24]。2026-12-23）。測定値のファイルは取得しておらず、長さと項目が足りるかは確かめていません。関係する論文 [25] で時期を確かめた時に、2016 年に翼の前縁へ保護を付けた後の出力の変化の一部が、目に入りました。このデータは、手順を先に固めた後の確かめに残します。
 
 ## 7. やり直すには
 ```
@@ -247,3 +248,5 @@ make/      もとの出力 → 表 → 図 → 本文 を作るコード。4.1�
 21. Lee, G., Ding, Y., Xie, L., Genton, M. G. (2015). A kernel plus method for quantifying wind turbine performance upgrades. *Wind Energy* 18(7), 1207–1219. https://doi.org/10.1002/we.1755
 22. Shin, Y. E., Ding, Y., Huang, J. Z. (2018). Covariate matching methods for testing and quantifying wind turbine upgrades. *The Annals of Applied Statistics* 12(2), 1271–1292. https://doi.org/10.1214/17-AOAS1109
 23. Ding, Y., Kumar, N., Prakash, A., Kio, A. E., Liu, X., Liu, L., Li, Q. (2021). A case study of space-time performance comparison of wind turbines on a wind farm. *Renewable Energy* 171, 735–746. https://doi.org/10.1016/j.renene.2021.02.136 (arXiv:2005.08652)
+24. Ding, Y., Sheng, S., Rodgers, M., Wind Energy Institute of Canada (2024). Datasets used in the paper of "Analysis of leading edge protection application on wind turbine performance through energy and power decomposition approaches". https://doi.org/10.5281/zenodo.11174960
+25. Latiffianti, E., Ding, Y., Sheng, S., Williams, L., Morshedizadeh, M., Rodgers, M. (2022). Analysis of leading edge protection application on wind turbine performance through energy and power decomposition approaches. *Wind Energy* 25(7), 1203–1221. https://doi.org/10.1002/we.2722

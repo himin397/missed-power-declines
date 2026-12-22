@@ -205,6 +205,7 @@ For a single turbine, an open tool gives an earlier example from the same Kelmar
 - The procedure and its thresholds were chosen while looking at the results of the onshore farms, and the number of alarms was known before the limits were computed. What had not been seen was the detection rate for declines that start at any time. The counting rule was corrected after the results were known (section 7).
 - Whether the alarms were real or false is unknown.
 - Offshore, one of the filters depends on power being below 85 % of rated. Rows that meet this condition only because of the injected decline were left in; the filter was not applied again.
+- The procedure of section 3.1 has not yet been applied, unchanged, to a farm outside the four of section 2 (section 4.8 used a different, shorter procedure). On 23 December 2026 we found one unused public data set, from five turbines in Canada, that may hold the 42 months of records it needs [24]. We have not downloaded the measurements and do not know whether their length and variables are sufficient. While checking dates in a related paper [25], we saw some of the changes in power reported after leading-edge protection was applied in 2016. We reserve this data set for testing a procedure that has been fixed beforehand.
 
 ## 7. Reproducing this
 ```
@@ -247,3 +248,5 @@ The analysis, code and text were produced by an AI system (Claude Code, Anthropi
 21. Lee, G., Ding, Y., Xie, L., Genton, M. G. (2015). A kernel plus method for quantifying wind turbine performance upgrades. *Wind Energy* 18(7), 1207–1219. https://doi.org/10.1002/we.1755
 22. Shin, Y. E., Ding, Y., Huang, J. Z. (2018). Covariate matching methods for testing and quantifying wind turbine upgrades. *The Annals of Applied Statistics* 12(2), 1271–1292. https://doi.org/10.1214/17-AOAS1109
 23. Ding, Y., Kumar, N., Prakash, A., Kio, A. E., Liu, X., Liu, L., Li, Q. (2021). A case study of space-time performance comparison of wind turbines on a wind farm. *Renewable Energy* 171, 735–746. https://doi.org/10.1016/j.renene.2021.02.136 (arXiv:2005.08652)
+24. Ding, Y., Sheng, S., Rodgers, M., Wind Energy Institute of Canada (2024). Datasets used in the paper of "Analysis of leading edge protection application on wind turbine performance through energy and power decomposition approaches". https://doi.org/10.5281/zenodo.11174960
+25. Latiffianti, E., Ding, Y., Sheng, S., Williams, L., Morshedizadeh, M., Rodgers, M. (2022). Analysis of leading edge protection application on wind turbine performance through energy and power decomposition approaches. *Wind Energy* 25(7), 1203–1221. https://doi.org/10.1002/we.2722
