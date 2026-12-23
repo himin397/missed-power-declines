@@ -3,6 +3,8 @@
 **English** · [日本語](README.ja.md)
 
 > **Status:** an individual, non-peer-reviewed analysis. The declines are injected into real records by calculation. **This is not a report of finding blade damage, it is no evidence that there was none, and it is not an estimate of how often blades erode.** We had no verified record of whether, when and how badly a blade was damaged.
+>
+> **Archived version:** the version of 2026-12-23 is archived on Zenodo, https://doi.org/10.5281/zenodo.25566201. To cite all versions, use https://doi.org/10.5281/zenodo.25566200.
 
 ## Abstract
 Many methods have been proposed for finding a loss of power in the operating data (SCADA, 10-minute values) of wind turbines. Open data sets, however, rarely tell which turbine was damaged, when and how badly, so it is unclear what can be said when nothing is found. We follow the practice of gravitational-wave and exoplanet searches: inject declines into the real records, measure how often the monitoring procedure finds them, and turn the number of alarms that really occurred into an upper limit on the rate of such declines.
