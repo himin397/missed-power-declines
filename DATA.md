@@ -1,6 +1,6 @@
 # Data sources, licences and tables
 
-No raw data are stored here. The tables in `results/` are derived from the four data sets below, all published under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). If you reuse the tables, please credit the original data.
+No raw data are stored here. The tables for sections 4.1–4.5 are based on the four data sets below, all published under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The tables for sections 4.6–4.9 and 5 (`later_sections.csv`, `real_events.csv`, `icing_events.csv`) also include results calculated from the additional data sets listed further down. For `icing_events.csv` we extracted times and turbine numbers from the Hill of Towie alarm log and added a field that tells whether each turbine could be used in the comparison. When you reuse a table, please credit the original data and check the terms of the relevant source.
 
 | Data set (authors) | Published by | Version used | Reference |
 |---|---|---|---|
@@ -17,7 +17,7 @@ The publishers of the first three state that their data are provided as is. The 
 
 **Section 4.7, the control test at Hill of Towie:** the files were downloaded from version 2.2.0 (2026-12-09, https://doi.org/10.5281/zenodo.25017004). Its measurement files have the same checksums as those of version 2.0.0. The turbine pairs, offsets and excluded periods were read from four configuration files of the owner's analysis code (BSD-3-Clause), identical to those in commit [8ae7b293cb](https://github.com/resgroup/hill-of-towie-open-source-analysis/tree/8ae7b293cb/scripts/wfc_analysis_2026) of 2026-12-16: `wind_up_config/HOT_dynamic_yaw.yaml`, `wind_up_config/exclusion_periods/HOT_DY.yaml`, `wind_up_config/northing_corrections/HOT_DY_Design_northing.yaml` and `controller_config/wake-steering-lookup.csv`.
 
-**Section 4.8 (added later)** reports aggregate results for six additional wind farms. Neither the original measurements nor the calculation tables behind it are distributed with this repository.
+**Section 4.8 (added later)** reports aggregate results for six additional wind farms. The original measurements are not distributed with this repository, nor are the full tables of turbine-level results for the four farms assessed with the shorter procedure.
 
 | Data set | Licence stated by the publisher | Reference |
 |---|---|---|
@@ -38,7 +38,12 @@ For the Danish data we followed the more restrictive terms stated in the file. F
 | `blinded_solutions.csv` | one window of the blinded test as the procedure saw it | section 4.3 |
 | `slow_pairs.csv` | one comparison of two twelve-month periods several years apart | section 4.5 |
 | `as_planned_onset_scan.csv` | one window examined for one injected decline, with the counting rule **as planned, before it was corrected** (`new_alarm`: an alarm in a window that had none) | only the `as_planned` values; do not use it for the results of the paper |
-| `summary.json` | all numbers of sections 4.1–4.5. The results of the paper are at the top level; the values from before the correction are under `as_planned` | text and figures |
+| `limits_by_length_and_size.csv` | one length and size of the decline at one farm or group of farms: alarms, share found, sensitive turbine-years (after the factor *r*) and the limits | second half of section 4.4, figure 4 |
+| `checks_by_length_and_size.csv` | one length and size, onshore or all four farms: the results of the three checks with synthetic records. `lowest_coverage` and `coverage_at_one_per_year` belong to the check fixed beforehand (onshore only), `count_check_…` to the check added later, `net_check_…` to the count without the alarms of noise; `…_noise_matched` are the values for the four farms calculated again after the noise of the synthetic offshore farm had been matched to the records | second half of section 4.4 |
+| `later_sections.csv` | one number of sections 4.6–4.8 or 5: its unrounded value, how it is printed, and the scripts that calculated it | sections 4.6–4.8 and 5 |
+| `real_events.csv` | one comparison of a dated real event (values in per cent unless marked as points, i.e. differences between percentages; times in UTC unless noted). `date_role` tells what `start` and `end` refer to: work on the turbine, the available records, or a period selected in this study. `evaluation_periods` lists the periods that were compared. For rows 3 and 4 the time zone could not be established; the clock is the one of the published files | section 4.9 |
+| `icing_events.csv` | one turbine in one of the 31 icing events of row 11 of `real_events.csv`; `usable` is 1 for the turbines that entered the comparison. Compiled from the alarm log of the Hill of Towie data set (CC BY 4.0) | section 4.9 |
+| `summary.json` | all numbers of sections 4.1–4.5 except those by length and size. The results of the paper are at the top level; the values from before the correction are under `as_planned` | text and figures |
 
 `onset_found.csv` can be added up to the sensitive turbine-years: the sum of `years_represented` over the rows that were found, times `blinded/ratio` of `summary.json` (at most 1). `make/export.py` checks this when it writes the tables.
 

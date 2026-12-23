@@ -18,7 +18,17 @@ These are the original scripts, unchanged, so file names, comments and printed m
 | `実験/75_…`, `109_…` | Deviations of every six-month window without any injected decline |
 | `実験/83_…`, `109_…` | Deviations of twelve-month windows several years apart |
 | `実験/114_…` | Declines applied to below-rated rows only, with the windows of the two lines above |
-| the others | Parts loaded by the scripts above |
+| `実験/249_…` | Limits by length and size of the decline; the marks of the checks (section 4.4, second half) |
+| `実験/250_…`, `254_…`, `255_…`, `256_…` | Synthetic records: the check fixed beforehand (250), a look at the count of alarms after it (254), the check added later and the count without the alarms of noise (255), noise compared with the records, and the offshore noise matched to them (256) |
+| `実験/251_…`, `252_…`, `253_…` | Offshore rows near rated power (251), brute force with all windows (252) and a recount written separately (253) for 249 |
+| `実験/57_…`–`64_…`, `71_…`, `72_…` | Rows 5 and 8 of the table of events (section 4.9): first retrofitted turbine, pitch adjustment |
+| `実験/99_…`, `100_…`, `103_…`; `193_…`–`197_…` | Row 6; row 7: the retrofit of the other turbines |
+| `実験/109_…`, `110_…`, `112_…`; `142_…`, `144_…` | Row 9: controller update offshore; row 10: anemometer fault |
+| `実験/198_…`–`205_…`; `227_…`–`229_…`, `231_…`, `235_…` | Rows 1–2 and 3–4: the control tests |
+| `実験/210_…`, `214_…`–`217_…` | Row 11: icing alarms |
+| `実験/242_…`–`244_…`, `246_…`–`248_…` | Row 12: vortex generators (also section 4.8) |
+| `実験/162_…`; `206_…`, `207_…`; `230_…`, `232_…`–`234_…`, `236_…`, `237_…`, `240_…`, `241_…` | Section 4.6; section 5; the shorter procedure at four more farms (section 4.8) |
+| the others | Parts loaded by the scripts above, and their tests (`test_…`) and mutation tests (`mutate_…`) |
 
 ## Running it
 Python 3.11 with `numpy 1.26.4`, `pandas 3.0.6`, `scikit-learn 1.9.1`, `scipy 1.17.1` (and `matplotlib` for the figures).
@@ -87,9 +97,23 @@ python -I 実験/222_段階74の直し.py まとめ <raw> <out>
 python -I 実験/223_段階74の直しの数え直し.py <raw> <out>
 python -I 実験/226_段階74の総当たり.py <raw> <out> <out>/直し_総当たり.csv
 ```
+**2b. Other lengths and sizes** (`<grid>` is `<raw>/段階80`; about 80 minutes with six processes)
+```
+python -I 実験/250_作り物の世界で上限を試す.py <raw> <out> <grid>/作り物.json
+python -I 実験/255_作り物の世界から読む上限.py <raw> <grid>/作り物_率の表.json
+python -I 実験/249_長さと大きさの面.py 計算 <raw> <out> <grid>
+python -I 実験/249_長さと大きさの面.py みなし <raw> <out> <grid>
+python -I 実験/249_長さと大きさの面.py まとめ <raw> <out> <grid>
+python -I 実験/256_揺れだけの世界を実際と比べる.py 比べる <raw> <out> <grid>/揺れだけ.json
+python -I 実験/256_揺れだけの世界を実際と比べる.py 表 <raw> <grid>/揺れだけ.json <grid>/作り物_率の表_洋上の揺れを合わせる.json Ama
+python -I 実験/256_揺れだけの世界を実際と比べる.py 札 <grid>/面.json <grid>/作り物_率の表_洋上の揺れを合わせる.json <grid>/札_洋上の揺れを合わせる.json
+```
+The scripts of sections 4.6–4.9 and 5 are included as they were run, for reading; their inputs come from earlier steps, and we give no tested commands for them. The usage line at the top of each script names its inputs.
+
 **3. Tables, figures and text** (run from the folder above this one)
 ```
 python -I make/export.py <raw> <raw>/段階74/答え.json <raw>/段階74/解答.csv
+python -I make/grid.py export <raw>
 python -I make/figures.py
 python -I make/build.py
 ```

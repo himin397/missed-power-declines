@@ -4,12 +4,17 @@ Usage: python -I make/figures.py
 import csv
 import json
 import os
+import sys
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.join(HERE, "make"))
+import grid
+
 RES, FIG = os.path.join(HERE, "results"), os.path.join(HERE, "figures")
 FARMS = {"Hill": ("Hill of Towie", "o", "-", "#111111"), "Pen": ("Penmanshiel", "s", "--", "#555555"), "Kel": ("Kelmarsh", "^", "-.", "#777777"), "Ama": ("Princess Amalia (offshore)", "D", ":", "#222222")}
 plt.rcParams.update({"font.size": 10, "axes.spines.top": False, "axes.spines.right": False, "axes.grid": True, "grid.color": "#e4e4e4", "grid.linewidth": .8, "axes.axisbelow": True, "svg.fonttype": "none", "figure.dpi": 150})
@@ -82,12 +87,35 @@ def limits(S):
     save(fig, "fig3_upper_limits")
 
 
+def length_and_size():
+    """95 % upper limits by length (x) and size (line) of the injected decline"""
+    N = grid.nested()["limits"]
+    days, names = list(grid.LENGTHS.values()), ["91 days", "182 days", "365 days", "end of\nrecord"]
+    marks = {"2%": ("o", "-", "#111111", "white"), "3%": ("s", "-", "#111111", "#111111"), "5%": ("^", "--", "#555555", "white"), "10%": ("D", ":", "#555555", "#555555")}
+    fig, axes = plt.subplots(1, 2, figsize=(7.6, 4.0), sharey=True)
+    for ax, (g, title) in zip(axes, (("onshore", "Three onshore farms"), ("all", "Four farms, weighted average"))):
+        for d, (mark, line, grey, fill) in marks.items():
+            ax.plot(range(4), [N[d][k][g]["limit"] for k in days], marker=mark, ls=line, color=grey, mfc=fill, ms=6.5, lw=1.6, label=f"{d[:-1]} % decline")
+        ax.set_yscale("log")
+        ax.set_ylim(.04, 1.2)
+        ax.set_yticks([.05, .1, .2, .5, 1], ["0.05", "0.1", "0.2", "0.5", "1"])
+        ax.yaxis.set_minor_locator(matplotlib.ticker.NullLocator())
+        ax.set_xticks(range(4), names)
+        ax.set_title(title, fontsize=10, loc="left")
+        ax.set_xlabel("Length of the injected decline")
+    axes[0].set_ylabel("Model-based one-sided 95 % upper limit\n(per turbine and year, log scale)")
+    axes[1].legend(frameon=False, fontsize=9, loc="upper right")
+    fig.tight_layout()
+    save(fig, "fig4_limits_by_length_and_size")
+
+
 def main():
     os.makedirs(FIG, exist_ok=True)
     S = json.load(open(os.path.join(RES, "summary.json"), encoding="utf-8"))
     sizes(S)
     onset()
     limits(S)
+    length_and_size()
 
 
 if __name__ == "__main__":
