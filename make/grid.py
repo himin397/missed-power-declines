@@ -3,6 +3,7 @@ Usage: python -I make/grid.py export <raw results folder>   (writes results/limi
        python -I make/grid.py check                         (needs no raw data)
 export writes both tables to temporary files and replaces the published ones only after the check; check reads the existing files without changing them.
 Both modes stop if the two tables do not hold all 16 combinations, or if the cells that the paper already had (365 days and end of record; 2, 3 and 5 %) differ from results/summary.json.
+For all 16 combinations, turbines_never_found has to be a whole number between zero and the number of turbines in the group, and the onshore and four-farm totals have to agree with the farms.
 """
 import csv
 import json
@@ -14,8 +15,9 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RES = os.path.join(HERE, "results")
 LIMITS, CHECKS = os.path.join(RES, "limits_by_length_and_size.csv"), os.path.join(RES, "checks_by_length_and_size.csv")
 SIZES, LENGTHS = ("2%", "3%", "5%", "10%"), {"91": "91", "182": "182", "365": "365", "終わりまで": "to_end_of_record"}
+TURBINES = {"Hill": 21, "Pen": 14, "Kel": 6, "Ama": 60, "onshore": 41, "all": 101}
 GROUPS = {"陸上 3 か所": "onshore", "4 か所": "all", "Hill": "Hill", "Pen": "Pen", "Kel": "Kel", "Ama": "Ama"}
-HEAD1 = ["decline", "days", "group", "alarms", "found_share", "sensitive_turbine_years", "limit_same_rate", "limit_varying_rate", "limit"]
+HEAD1 = ["decline", "days", "group", "alarms", "found_share", "sensitive_turbine_years", "limit_same_rate", "limit_varying_rate", "limit", "turbines_never_found"]
 HEAD2 = ["decline", "days", "group", "lowest_coverage", "coverage_at_one_per_year", "count_check_largest_share", "net_check_largest_share", "net_check_first_rate", "count_check_largest_share_noise_matched", "net_check_largest_share_noise_matched", "net_check_first_rate_noise_matched"]
 
 
@@ -26,9 +28,12 @@ def tables(raw):
     for d in SIZES:
         for k, days in LENGTHS.items():
             v = cells[f"{d}・{k}"]
+            never = v["1 日も拾えない風車"]
+            onshore = sum(never[g] for g in ("Hill", "Pen", "Kel"))
+            never = {**never, "陸上 3 か所": onshore, "4 か所": onshore + never["Ama"]}
             for g, group in GROUPS.items():
                 q = v["上限"][g]
-                one.append([d, days, group, q["警報"], v["拾えた割合"][g], q["見張れた年数"], q["①同じ率"], q["②ばらつく率"], q["上限（1 基 1 年あたり）"]])
+                one.append([d, days, group, q["警報"], v["拾えた割合"][g], q["見張れた年数"], q["①同じ率"], q["②ばらつく率"], q["上限（1 基 1 年あたり）"], never[g]])
                 if group in ("onshore", "all"):
                     first, net = v["前の決め方の札"], q["増えた分だけで数えた時の札"]
                     a, b = (fixed[f"{d}・{k}｜{g}｜{how}"] for how in ("全部", "増えた分"))      # calculated again after the noise of the offshore farm had been matched to the records; onshore this only draws new random numbers, so it is left out
@@ -75,6 +80,13 @@ def check(limits=LIMITS, checks=CHECKS):
     for name, groups in (("limits", set(GROUPS.values())), ("checks", {"onshore", "all"})):
         if {(d, k): set(q) for d, v in N[name].items() for k, q in v.items()} != {(d, k): groups for d in SIZES for k in LENGTHS.values()}:
             sys.exit(f"stop: {name} does not hold all 16 combinations")
+    for d, v in N["limits"].items():                                               # turbines_never_found: a whole number within the group, and the totals add up
+        for k, q in v.items():
+            x = {g: w.get("turbines_never_found") for g, w in q.items()}
+            if any(y is None or y != int(y) or not 0 <= y <= TURBINES[g] for g, y in x.items()):
+                sys.exit(f"stop: turbines_never_found is missing or out of range, {d}, {k}")
+            if x["onshore"] != x["Hill"] + x["Pen"] + x["Kel"] or x["all"] != x["onshore"] + x["Ama"]:
+                sys.exit(f"stop: turbines_never_found does not add up, {d}, {k}")
     S = json.load(open(os.path.join(RES, "summary.json"), encoding="utf-8"))["sizes"]
     n = 0
     for d in ("2%", "3%", "5%"):
@@ -83,6 +95,9 @@ def check(limits=LIMITS, checks=CHECKS):
                 if not math.isclose(N["limits"][d][days][g]["limit"], v[g]["limit"], rel_tol=1e-9):
                     sys.exit(f"stop: {d}, {days}, {g} differs from summary.json")
                 n += 1
+        for g, x in S[d]["turbines_never_found"].items():
+            if N["limits"][d]["365"][g]["turbines_never_found"] != x:
+                sys.exit(f"stop: turbines never found, {d}, {g} differs from summary.json")
     print("16 combinations;", n, "limits agree with summary.json")
 
 
